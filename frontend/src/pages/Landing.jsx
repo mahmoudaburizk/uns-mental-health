@@ -48,7 +48,7 @@ export default function Landing() {
   const { t } = useTranslation();
   return (
     <div className="min-h-full bg-gradient-to-b from-brand-50 via-stone-50 to-stone-50">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:py-4">
         <Logo />
         <div className="flex gap-2">
           <LanguageSwitcher />
@@ -57,14 +57,14 @@ export default function Landing() {
       </header>
 
       {/* Hero: message on one side, a chat example on the other */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 lg:grid-cols-2 lg:pt-16">
+      <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-4 pb-10 sm:pt-10 sm:pb-16 lg:grid-cols-2 lg:pt-16">
         <div className="text-center lg:text-start">
           <span className="chip bg-brand-100 text-brand-800">{t("landing.badge")}</span>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight text-stone-900 md:text-5xl">{t("landing.title")}</h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-stone-600 lg:mx-0">{t("landing.subtitle")}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <Link to="/register" className="btn-primary px-6 py-3 text-base">{t("landing.cta_start")}</Link>
-            <Link to="/login" className="btn-ghost px-6 py-3 text-base">{t("landing.cta_login")}</Link>
+          <h1 className="mt-3 text-[1.75rem] font-extrabold leading-snug text-stone-900 sm:text-4xl md:text-5xl">{t("landing.title")}</h1>
+          <p className="mx-auto mt-3 max-w-xl text-base text-stone-600 sm:mt-5 sm:text-lg lg:mx-0">{t("landing.subtitle")}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3 sm:mt-8 lg:justify-start">
+            <Link to="/register" className="btn-primary px-5 py-2.5 text-base sm:px-6 sm:py-3">{t("landing.cta_start")}</Link>
+            <Link to="/login" className="btn-ghost px-5 py-2.5 text-base sm:px-6 sm:py-3">{t("landing.cta_login")}</Link>
           </div>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-stone-600 lg:justify-start">
             {["point_free", "point_lang", "point_anon"].map((k) => (
@@ -90,7 +90,7 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section className="border-y border-stone-200 bg-white py-16">
+      <section className="border-y border-stone-200 bg-white py-10 sm:py-16">
         <div className="mx-auto max-w-5xl px-4">
           <h2 className="text-center text-2xl font-bold text-stone-900 md:text-3xl">{t("landing.how_title")}</h2>
           <ol className="mt-10 grid gap-8 md:grid-cols-3">
@@ -106,7 +106,7 @@ export default function Landing() {
       </section>
 
       {/* Safety */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-stone-900 md:text-3xl">{t("landing.safety_title")}</h2>
           <p className="mx-auto mt-3 max-w-2xl text-stone-600">{t("landing.safety_sub")}</p>
@@ -127,7 +127,7 @@ export default function Landing() {
 
       {/* Closing call to action */}
       <section className="px-4 pb-16">
-        <div className="mx-auto max-w-4xl rounded-3xl bg-brand-800 px-6 py-12 text-center text-white">
+        <div className="mx-auto max-w-4xl rounded-3xl bg-brand-800 px-5 py-8 sm:px-6 sm:py-12 text-center text-white">
           <h2 className="text-2xl font-bold md:text-3xl">{t("landing.final_title")}</h2>
           <p className="mx-auto mt-3 max-w-xl text-brand-100">{t("landing.final_sub")}</p>
           <Link to="/register" className="btn mt-6 bg-white px-6 py-3 text-base text-brand-800 hover:bg-brand-50">
