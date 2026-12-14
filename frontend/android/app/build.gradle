@@ -22,7 +22,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // One fixed signing key, so every APK built in CI can install over the previous one.
+    // This is a demo key for the graduation project, not a Play Store key.
+    signingConfigs {
+        demo {
+            storeFile file("uns-demo.keystore")
+            storePassword "uns-demo-key"
+            keyAlias "uns"
+            keyPassword "uns-demo-key"
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.demo
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
