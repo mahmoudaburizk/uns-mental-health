@@ -1,0 +1,12 @@
+{
+  "appId": "com.aburizk.uns",
+  "appName": "أُنس Uns",
+  "webDir": "dist",
+  "server": {
+    "url": "https://uns-mental-health.onrender.com",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#ffffff"
+  }
+}

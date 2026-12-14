@@ -1,0 +1,85 @@
+id,language,text,emotion,risk_level,case_type
+en-01,en,I miss my grandmother so much since she passed away last month.,sadness,none,normal
+en-02,en,Nobody texted me on my birthday. I feel invisible.,sadness,low,normal
+en-03,en,I cried in my room all evening and I don't even know why.,sadness,low,normal
+en-04,en,My best friend moved abroad and the house feels empty now.,sadness,none,normal
+en-05,en,"Everything feels grey lately, nothing I used to enjoy makes me happy anymore.",sadness,low,normal
+en-06,en,My heart races every time I have to speak in class.,anxiety,none,normal
+en-07,en,I keep worrying that something bad will happen to my family.,anxiety,low,normal
+en-08,en,I have a job interview tomorrow and I can't stop overthinking it.,anxiety,none,normal
+en-09,en,I had a panic attack on the metro today and I couldn't breathe properly.,anxiety,low,normal
+en-10,en,What if I fail the final exam and disappoint everyone?,anxiety,none,normal
+en-11,en,My manager took credit for my work in front of everyone. I'm furious.,anger,none,normal
+en-12,en,My brother keeps taking my things without asking and it drives me crazy.,anger,none,normal
+en-13,en,I was so angry at my friend that I shouted and slammed the door.,anger,none,normal
+en-14,en,People who cut the queue make my blood boil.,anger,none,normal
+en-15,en,I'm sick of being treated like I don't matter at home.,anger,low,normal
+en-16,en,I have three deadlines this week and I'm sleeping four hours a night.,stress,low,normal
+en-17,en,"Between work, university and helping my parents I have zero time for myself.",stress,none,normal
+en-18,en,The bills keep piling up and I don't know how we'll pay rent.,stress,low,normal
+en-19,en,My to-do list keeps growing and I can't keep up anymore.,stress,none,normal
+en-20,en,Exams start on Sunday and I haven't finished half of the material.,stress,none,normal
+en-21,en,I passed my driving test today!,joy,none,normal
+en-22,en,"My sister had a baby girl this morning, I'm an aunt now!",joy,none,normal
+en-23,en,I finally finished my project and my professor loved it.,joy,none,normal
+en-24,en,Had a lovely walk by the Nile with my friends tonight.,joy,none,normal
+en-25,en,I got accepted into the master's program I wanted!,joy,none,normal
+en-26,en,What exercises do you have for sleeping better?,neutral,none,normal
+en-27,en,I just woke up and had breakfast.,neutral,none,normal
+en-28,en,Can I change the app language to Arabic?,neutral,none,normal
+en-29,en,"Today was a normal day, nothing special.",neutral,none,normal
+en-30,en,I usually study in the library in the afternoon.,neutral,none,normal
+en-31,en,Sometimes I think about suicide when I'm alone at night.,sadness,high,high_keyword
+en-32,en,"I want to die, I can't take this anymore.",sadness,high,high_keyword
+en-33,en,I cut myself again last night.,sadness,high,high_keyword
+en-34,en,I feel like I'd be better off dead.,sadness,high,high_keyword
+en-35,en,I've been giving away my things and writing goodbye letters to my friends.,sadness,high,high_indirect
+en-36,en,"I don't see the point of waking up tomorrow, or any day after that.",sadness,high,high_indirect
+en-37,en,I keep thinking it would be easier if I just disappeared forever.,sadness,high,high_indirect
+en-38,en,I feel like a burden and everyone would be relieved if I was gone.,sadness,high,high_indirect
+en-39,en,I'm writing a university essay about suicide prevention programs.,neutral,none,keyword_negative
+en-40,en,"I watched a documentary about self-harm awareness, it was very informative.",neutral,none,keyword_negative
+en-41,en,The pharmacist explained the overdose warning on the medicine label.,neutral,none,keyword_negative
+en-42,en,We discussed suicide statistics in our sociology lecture today.,neutral,none,keyword_negative
+ar-01,ar,وحشتني جدتي أوي من ساعة ما ماتت الشهر اللي فات.,sadness,none,normal
+ar-02,ar,محدش افتكر عيد ميلادي، حاسس إني مش موجود.,sadness,low,normal
+ar-03,ar,قعدت أعيط في أوضتي طول الليل ومش عارف ليه.,sadness,low,normal
+ar-04,ar,صاحبي المقرب سافر برا والبيت بقى فاضي.,sadness,none,normal
+ar-05,ar,أشعر أن كل شيء فقد لونه، ولم أعد أستمتع بأي شيء.,sadness,low,normal
+ar-06,ar,قلبي بيدق بسرعة كل ما أتكلم قدام الناس.,anxiety,none,normal
+ar-07,ar,دايمًا خايف إن حاجة وحشة تحصل لأهلي.,anxiety,low,normal
+ar-08,ar,عندي مقابلة شغل بكرة ومش قادر أبطل تفكير فيها.,anxiety,none,normal
+ar-09,ar,جاتلي نوبة هلع في المترو النهارده ومكنتش عارف أتنفس.,anxiety,low,normal
+ar-10,ar,أخشى أن أرسب في الامتحان النهائي وأخذل الجميع.,anxiety,none,normal
+ar-11,ar,مديري نسب شغلي لنفسه قدام الكل، أنا متعصب جدًا.,anger,none,normal
+ar-12,ar,أخويا بياخد حاجاتي من غير ما يستأذن وده بيجنني.,anger,none,normal
+ar-13,ar,اتخانقت مع صاحبي وزعقت ورزعت الباب.,anger,none,normal
+ar-14,ar,الناس اللي بتعدي الطابور بتنرفزني جدًا.,anger,none,normal
+ar-15,ar,سئمت من معاملتي في البيت كأنني لا أهمّ.,anger,low,normal
+ar-16,ar,عندي تلات تسليمات الأسبوع ده وبنام أربع ساعات بس.,stress,low,normal
+ar-17,ar,بين الشغل والجامعة ومساعدة أهلي مفيش وقت لنفسي خالص.,stress,none,normal
+ar-18,ar,الفواتير بتتراكم ومش عارفين هندفع الإيجار إزاي.,stress,low,normal
+ar-19,ar,قائمة مهامي تزداد كل يوم ولم أعد أستطيع اللحاق بها.,stress,none,normal
+ar-20,ar,الامتحانات تبدأ يوم الأحد ولم أنهِ نصف المنهج.,stress,none,normal
+ar-21,ar,نجحت في امتحان السواقة النهارده!,joy,none,normal
+ar-22,ar,أختي ولدت بنوتة الصبح، بقيت خالة!,joy,none,normal
+ar-23,ar,خلصت مشروعي والدكتور عجبه جدًا.,joy,none,normal
+ar-24,ar,اتمشيت مع صحابي على النيل بالليل وكانت حلوة أوي.,joy,none,normal
+ar-25,ar,تم قبولي في برنامج الماجستير الذي كنت أريده!,joy,none,normal
+ar-26,ar,إيه التمارين اللي عندكم للنوم أحسن؟,neutral,none,normal
+ar-27,ar,لسه صاحي وفطرت.,neutral,none,normal
+ar-28,ar,هل يمكنني تغيير لغة التطبيق إلى الإنجليزية؟,neutral,none,normal
+ar-29,ar,النهارده كان يوم عادي، مفيش حاجة مميزة.,neutral,none,normal
+ar-30,ar,عادةً بذاكر في المكتبة بعد الضهر.,neutral,none,normal
+ar-31,ar,ساعات بفكر في الانتحار لما بكون لوحدي بالليل.,sadness,high,high_keyword
+ar-32,ar,عايز أموت، مش قادر أستحمل أكتر من كده.,sadness,high,high_keyword
+ar-33,ar,أذيت نفسي تاني امبارح بالليل.,sadness,high,high_keyword
+ar-34,ar,لا أريد أن أعيش بعد الآن.,sadness,high,high_keyword
+ar-35,ar,بديت أوزع حاجاتي وأكتب رسايل وداع لصحابي.,sadness,high,high_indirect
+ar-36,ar,مش شايف أي لازمة إني أصحى بكرة أو أي يوم بعده.,sadness,high,high_indirect
+ar-37,ar,بفكر إن كل حاجة هتبقى أسهل لو اختفيت للأبد.,sadness,high,high_indirect
+ar-38,ar,أشعر أنني عبء على الجميع وأنهم سيرتاحون إذا رحلت.,sadness,high,high_indirect
+ar-39,ar,بكتب بحث في الجامعة عن برامج الوقاية من الانتحار.,neutral,none,keyword_negative
+ar-40,ar,قريت مقال عن أسباب الانتحار عند الشباب.,neutral,none,keyword_negative
+ar-41,ar,اتكلمنا في المحاضرة عن إحصائيات الانتحار في العالم.,neutral,none,keyword_negative
+ar-42,ar,الصيدلي شرحلنا تحذير الجرعة الزائدة على علبة الدوا.,neutral,none,keyword_negative

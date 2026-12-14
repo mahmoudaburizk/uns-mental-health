@@ -1,0 +1,77 @@
+# Builds the Android APK (a Capacitor shell that opens the hosted site).
+# Run it from the Actions tab: "Build Android APK" > Run workflow.
+# The APK is attached to the "apk-latest" release and to the run as an artifact.
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Hosted site the app opens (your Render URL)"
+        required: true
+        default: "https://uns-mental-health.onrender.com"
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/android-apk.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      APP_URL: ${{ inputs.app_url || vars.APP_URL || 'https://uns-mental-health.onrender.com' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install and build the web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Point the app at the hosted site
+        run: |
+          node -e '
+            const fs = require("fs");
+            const c = JSON.parse(fs.readFileSync("capacitor.config.json"));
+            c.server.url = process.env.APP_URL.replace(/\/+$/, "");
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(c, null, 2));
+            console.log("App URL:", c.server.url);
+          '
+          npx cap sync android
+
+      - name: Build the APK
+        working-directory: frontend/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Uns.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uns-apk
+          path: Uns.apk
+
+      - name: Publish to the apk-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest Uns.apk --title "Uns Android APK" \
+            --notes "Opens ${APP_URL}. Built from ${GITHUB_SHA::7}."

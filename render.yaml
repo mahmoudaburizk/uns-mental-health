@@ -1,0 +1,34 @@
+# Render Blueprint: one web service (the Dockerfile) + a PostgreSQL database.
+# In Render: New > Blueprint > pick this repo. Render asks for the values marked sync: false.
+databases:
+  - name: uns-db
+    plan: free
+    databaseName: uns
+    user: uns
+
+services:
+  - type: web
+    name: uns-mental-health
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: uns-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CRISIS_HOTLINES
+        value: "Mental health hotline: 16328, General Secretariat of Mental Health: 02 2081 6831"

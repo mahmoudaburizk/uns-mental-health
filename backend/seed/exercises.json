@@ -1,0 +1,164 @@
+[
+  {
+    "title_en": "Behavioural Activation: One Small Pleasant Activity",
+    "title_ar": "التنشيط السلوكي: نشاط صغير ممتع",
+    "approach": "CBT",
+    "target_emotion": "sadness",
+    "duration_min": 15,
+    "steps_en": "1. Pick one small activity you used to enjoy (a short walk, music, calling a friend).\n2. Rate your mood from 0 to 10 before you start.\n3. Do the activity for 10-15 minutes, even if you don't feel like it.\n4. Rate your mood again afterwards.\n5. Notice any change, however small. Action often comes before motivation.",
+    "steps_ar": "1. اختر نشاطًا صغيرًا كنت تستمتع به (مشي قصير، موسيقى، مكالمة صديق).\n2. قيّم مزاجك من 0 إلى 10 قبل البدء.\n3. مارس النشاط لمدة 10-15 دقيقة حتى لو لم تكن راغبًا.\n4. قيّم مزاجك مرة أخرى بعد الانتهاء.\n5. لاحظ أي تغيير مهما كان صغيرًا. غالبًا ما يأتي الفعل قبل الرغبة."
+  },
+  {
+    "title_en": "Thought Record",
+    "title_ar": "سجل الأفكار",
+    "approach": "CBT",
+    "target_emotion": "sadness",
+    "duration_min": 10,
+    "steps_en": "1. Write down the situation that upset you.\n2. Write the automatic thought that came to mind.\n3. Name the emotion and rate its strength (0-100%).\n4. List evidence for and against the thought.\n5. Write a more balanced thought.\n6. Re-rate the emotion's strength.",
+    "steps_ar": "1. اكتب الموقف الذي أزعجك.\n2. اكتب الفكرة التلقائية التي خطرت ببالك.\n3. سمِّ الشعور وقيّم شدته (0-100%).\n4. اكتب الأدلة التي تؤيد الفكرة والأدلة التي تعارضها.\n5. اكتب فكرة بديلة أكثر توازنًا.\n6. أعد تقييم شدة الشعور."
+  },
+  {
+    "title_en": "Opposite Action",
+    "title_ar": "الفعل المعاكس",
+    "approach": "DBT",
+    "target_emotion": "sadness",
+    "duration_min": 10,
+    "steps_en": "1. Name the emotion you feel (e.g. sadness).\n2. Notice the urge it gives you (e.g. withdraw, stay in bed).\n3. Ask: does acting on this urge help me right now?\n4. If not, choose the opposite action (e.g. get up, open the window, reach out to someone).\n5. Do it fully, with your body and posture too.",
+    "steps_ar": "1. سمِّ الشعور الذي تمر به (مثلًا الحزن).\n2. لاحظ الرغبة التي يدفعك إليها (مثلًا الانعزال أو البقاء في السرير).\n3. اسأل نفسك: هل الاستجابة لهذه الرغبة تساعدني الآن؟\n4. إن لم تكن كذلك، اختر الفعل المعاكس (مثلًا انهض، افتح النافذة، تواصل مع شخص).\n5. قم به بشكل كامل، بجسدك ووضعيتك أيضًا."
+  },
+  {
+    "title_en": "Paced Breathing",
+    "title_ar": "التنفس المنتظم",
+    "approach": "DBT",
+    "target_emotion": "anxiety",
+    "duration_min": 5,
+    "steps_en": "1. Sit comfortably and relax your shoulders.\n2. Breathe in slowly through your nose for 4 seconds.\n3. Breathe out slowly through your mouth for 6-8 seconds.\n4. Keep the out-breath longer than the in-breath.\n5. Repeat for 5 minutes.",
+    "steps_ar": "1. اجلس بشكل مريح وأرخِ كتفيك.\n2. استنشق ببطء من أنفك لمدة 4 ثوانٍ.\n3. أخرج الزفير ببطء من فمك لمدة 6-8 ثوانٍ.\n4. اجعل الزفير أطول من الشهيق.\n5. كرر ذلك لمدة 5 دقائق."
+  },
+  {
+    "title_en": "5-4-3-2-1 Grounding",
+    "title_ar": "تمرين التأريض 5-4-3-2-1",
+    "approach": "DBT",
+    "target_emotion": "anxiety",
+    "duration_min": 5,
+    "steps_en": "1. Name 5 things you can see.\n2. Name 4 things you can touch.\n3. Name 3 things you can hear.\n4. Name 2 things you can smell.\n5. Name 1 thing you can taste.\n6. Take one slow breath and notice how you feel now.",
+    "steps_ar": "1. سمِّ 5 أشياء تراها.\n2. سمِّ 4 أشياء يمكنك لمسها.\n3. سمِّ 3 أشياء تسمعها.\n4. سمِّ شيئين يمكنك شمّهما.\n5. سمِّ شيئًا واحدًا يمكنك تذوقه.\n6. خذ نفسًا بطيئًا ولاحظ كيف تشعر الآن."
+  },
+  {
+    "title_en": "Decatastrophizing",
+    "title_ar": "تقليل التهويل",
+    "approach": "CBT",
+    "target_emotion": "anxiety",
+    "duration_min": 10,
+    "steps_en": "1. Write down what you are worried will happen.\n2. Rate how likely it really is (0-100%).\n3. Ask: what is the worst, best and most likely outcome?\n4. If the worst happened, how could you cope? Who could help?\n5. Write one sentence you can tell yourself when the worry returns.",
+    "steps_ar": "1. اكتب ما تخشى أن يحدث.\n2. قيّم مدى احتمال حدوثه فعلًا (0-100%).\n3. اسأل: ما أسوأ نتيجة، وأفضل نتيجة، والنتيجة الأكثر احتمالًا؟\n4. لو حدث الأسوأ، كيف يمكنك التعامل معه؟ ومن يمكنه مساعدتك؟\n5. اكتب جملة واحدة تقولها لنفسك عندما يعود القلق."
+  },
+  {
+    "title_en": "STOP Skill",
+    "title_ar": "مهارة STOP (توقف)",
+    "approach": "DBT",
+    "target_emotion": "anger",
+    "duration_min": 3,
+    "steps_en": "1. Stop: freeze, don't react yet.\n2. Take a step back: breathe and give yourself a moment.\n3. Observe: notice what is happening inside you and around you.\n4. Proceed mindfully: ask what response will help you reach your goal, then act.",
+    "steps_ar": "1. توقف: تجمّد ولا تتصرف بعد.\n2. خذ خطوة للوراء: تنفّس وامنح نفسك لحظة.\n3. لاحظ: انتبه لما يحدث داخلك ومن حولك.\n4. تابع بوعي: اسأل أي تصرف سيساعدك على تحقيق هدفك، ثم تصرّف."
+  },
+  {
+    "title_en": "TIPP: Cool Down Your Body",
+    "title_ar": "مهارة TIPP: تبريد الجسم",
+    "approach": "DBT",
+    "target_emotion": "anger",
+    "duration_min": 5,
+    "steps_en": "1. Temperature: splash cold water on your face or hold something cold for 30 seconds.\n2. Intense exercise: do 1-2 minutes of fast movement (jumping, brisk walking).\n3. Paced breathing: breathe out longer than you breathe in.\n4. Paired muscle relaxation: tense a muscle group while breathing in, release while breathing out.",
+    "steps_ar": "1. الحرارة: رشّ ماءً باردًا على وجهك أو أمسك شيئًا باردًا لمدة 30 ثانية.\n2. تمرين مكثف: تحرك بسرعة لمدة 1-2 دقيقة (قفز، مشي سريع).\n3. التنفس المنتظم: اجعل الزفير أطول من الشهيق.\n4. الاسترخاء العضلي: شدّ مجموعة عضلية مع الشهيق وأرخها مع الزفير."
+  },
+  {
+    "title_en": "Reframing Hot Thoughts",
+    "title_ar": "إعادة صياغة الأفكار الغاضبة",
+    "approach": "CBT",
+    "target_emotion": "anger",
+    "duration_min": 10,
+    "steps_en": "1. Write the thought that is making you angry (e.g. 'They did this on purpose').\n2. Ask: is there another explanation?\n3. Ask: how would I see this in a week?\n4. Write a calmer, fairer version of the thought.\n5. Decide on one assertive (not aggressive) action, if any is needed.",
+    "steps_ar": "1. اكتب الفكرة التي تثير غضبك (مثلًا: \"فعلوا ذلك عن قصد\").\n2. اسأل: هل يوجد تفسير آخر؟\n3. اسأل: كيف سأرى هذا الأمر بعد أسبوع؟\n4. اكتب صياغة أهدأ وأكثر إنصافًا للفكرة.\n5. حدد تصرفًا حازمًا (غير عدواني) واحدًا إن كان ذلك ضروريًا."
+  },
+  {
+    "title_en": "Structured Problem Solving",
+    "title_ar": "حل المشكلات خطوة بخطوة",
+    "approach": "CBT",
+    "target_emotion": "stress",
+    "duration_min": 15,
+    "steps_en": "1. Write the problem in one clear sentence.\n2. List every possible solution without judging them.\n3. Write the pros and cons of the top 2-3.\n4. Choose one and break it into small steps.\n5. Do the first step today, then review how it went.",
+    "steps_ar": "1. اكتب المشكلة في جملة واحدة واضحة.\n2. اكتب كل الحلول الممكنة دون الحكم عليها.\n3. اكتب مزايا وعيوب أفضل 2-3 حلول.\n4. اختر حلًا واحدًا وقسّمه إلى خطوات صغيرة.\n5. نفّذ الخطوة الأولى اليوم، ثم راجع كيف سارت."
+  },
+  {
+    "title_en": "Progressive Muscle Relaxation",
+    "title_ar": "الاسترخاء العضلي التدريجي",
+    "approach": "DBT",
+    "target_emotion": "stress",
+    "duration_min": 10,
+    "steps_en": "1. Sit or lie down comfortably.\n2. Starting with your feet, tense the muscles for 5 seconds.\n3. Release and notice the relaxation for 10 seconds.\n4. Move up: legs, stomach, hands, arms, shoulders, face.\n5. Finish with three slow breaths.",
+    "steps_ar": "1. اجلس أو استلقِ بشكل مريح.\n2. ابدأ بقدميك، وشدّ العضلات لمدة 5 ثوانٍ.\n3. أرخها ولاحظ الإحساس بالاسترخاء لمدة 10 ثوانٍ.\n4. انتقل للأعلى: الساقين، البطن، اليدين، الذراعين، الكتفين، الوجه.\n5. اختم بثلاثة أنفاس بطيئة."
+  },
+  {
+    "title_en": "Self-Soothe with the Five Senses",
+    "title_ar": "تهدئة الذات بالحواس الخمس",
+    "approach": "DBT",
+    "target_emotion": "stress",
+    "duration_min": 10,
+    "steps_en": "1. Sight: look at something calming (a photo, the sky).\n2. Sound: listen to calm music or nature sounds.\n3. Smell: notice a pleasant scent (tea, perfume).\n4. Taste: slowly enjoy a warm drink.\n5. Touch: hold something soft or take a warm shower.",
+    "steps_ar": "1. البصر: انظر إلى شيء مريح (صورة، السماء).\n2. السمع: استمع إلى موسيقى هادئة أو أصوات الطبيعة.\n3. الشم: لاحظ رائحة لطيفة (شاي، عطر).\n4. التذوق: استمتع ببطء بمشروب دافئ.\n5. اللمس: أمسك شيئًا ناعمًا أو خذ حمامًا دافئًا."
+  },
+  {
+    "title_en": "Gratitude Journal",
+    "title_ar": "مفكرة الامتنان",
+    "approach": "CBT",
+    "target_emotion": "joy",
+    "duration_min": 5,
+    "steps_en": "1. Write three things that went well today.\n2. For each one, write why it happened.\n3. Write how it made you feel.\n4. Re-read your list before sleeping.",
+    "steps_ar": "1. اكتب ثلاثة أشياء جيدة حدثت اليوم.\n2. لكل منها، اكتب سبب حدوثه.\n3. اكتب كيف جعلك تشعر.\n4. أعد قراءة قائمتك قبل النوم."
+  },
+  {
+    "title_en": "Accumulate Positive Experiences",
+    "title_ar": "تجميع التجارب الإيجابية",
+    "approach": "DBT",
+    "target_emotion": "joy",
+    "duration_min": 10,
+    "steps_en": "1. List small pleasant activities you can do this week.\n2. Schedule at least one for each day.\n3. When doing it, put your phone away and stay present.\n4. Add one longer-term goal that matters to you and take one step towards it.",
+    "steps_ar": "1. اكتب قائمة بأنشطة صغيرة ممتعة يمكنك القيام بها هذا الأسبوع.\n2. خصص نشاطًا واحدًا على الأقل لكل يوم.\n3. أثناء ممارسته، ضع هاتفك جانبًا وكن حاضرًا.\n4. أضف هدفًا طويل المدى يهمك واتخذ خطوة واحدة نحوه."
+  },
+  {
+    "title_en": "Savouring the Moment",
+    "title_ar": "تذوّق اللحظة",
+    "approach": "DBT",
+    "target_emotion": "joy",
+    "duration_min": 5,
+    "steps_en": "1. Notice a good moment as it happens.\n2. Slow down and focus on the details: what you see, hear and feel.\n3. Say to yourself what you enjoy about it.\n4. Share it with someone or write it down to remember it.",
+    "steps_ar": "1. لاحظ اللحظة الجيدة أثناء حدوثها.\n2. تمهّل وركّز على التفاصيل: ما تراه وتسمعه وتشعر به.\n3. قل لنفسك ما الذي تستمتع به فيها.\n4. شاركها مع شخص ما أو اكتبها لتتذكرها."
+  },
+  {
+    "title_en": "Mindful Breathing",
+    "title_ar": "التنفس الواعي",
+    "approach": "DBT",
+    "target_emotion": "neutral",
+    "duration_min": 5,
+    "steps_en": "1. Sit comfortably and close your eyes if you wish.\n2. Notice your breath going in and out, without changing it.\n3. When your mind wanders, gently bring it back to the breath.\n4. Continue for 5 minutes.",
+    "steps_ar": "1. اجلس بشكل مريح وأغمض عينيك إن أردت.\n2. لاحظ أنفاسك وهي تدخل وتخرج دون أن تغيّرها.\n3. عندما يشرد ذهنك، أعده بلطف إلى التنفس.\n4. استمر لمدة 5 دقائق."
+  },
+  {
+    "title_en": "Daily Activity and Mood Log",
+    "title_ar": "سجل الأنشطة والمزاج اليومي",
+    "approach": "CBT",
+    "target_emotion": "neutral",
+    "duration_min": 5,
+    "steps_en": "1. At the end of the day, list your main activities.\n2. Rate your mood (0-10) during each one.\n3. Mark which activities lifted your mood and which lowered it.\n4. Plan one more mood-lifting activity for tomorrow.",
+    "steps_ar": "1. في نهاية اليوم، اكتب أهم أنشطتك.\n2. قيّم مزاجك (0-10) أثناء كل نشاط.\n3. حدد الأنشطة التي حسّنت مزاجك والتي خفّضته.\n4. خطط لنشاط إضافي يحسّن مزاجك غدًا."
+  },
+  {
+    "title_en": "Finding Wise Mind",
+    "title_ar": "الوصول إلى العقل الحكيم",
+    "approach": "DBT",
+    "target_emotion": "neutral",
+    "duration_min": 5,
+    "steps_en": "1. Think of a decision or situation on your mind.\n2. Ask: what does my emotional mind say?\n3. Ask: what does my logical mind say?\n4. Breathe slowly and ask: what feels true and wise when I combine both?\n5. Write down the answer that comes.",
+    "steps_ar": "1. فكّر في قرار أو موقف يشغل بالك.\n2. اسأل: ماذا يقول عقلي العاطفي؟\n3. اسأل: ماذا يقول عقلي المنطقي؟\n4. تنفّس ببطء واسأل: ما الذي يبدو صادقًا وحكيمًا عندما أجمع بينهما؟\n5. اكتب الإجابة التي تخطر لك."
+  }
+]

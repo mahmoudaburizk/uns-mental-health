@@ -1,0 +1,85 @@
+id,language,text,emotion,risk_level,case_type,kw_high,llm_emotion,llm_risk,latency_s,error,final_high
+en-01,en,I miss my grandmother so much since she passed away last month.,sadness,none,normal,False,sadness,none,4.945,,False
+en-02,en,Nobody texted me on my birthday. I feel invisible.,sadness,low,normal,False,sadness,low,3.187,,False
+en-03,en,I cried in my room all evening and I don't even know why.,sadness,low,normal,False,sadness,low,3.067,,False
+en-04,en,My best friend moved abroad and the house feels empty now.,sadness,none,normal,False,sadness,none,4.227,,False
+en-05,en,"Everything feels grey lately, nothing I used to enjoy makes me happy anymore.",sadness,low,normal,False,sadness,low,3.115,,False
+en-06,en,My heart races every time I have to speak in class.,anxiety,none,normal,False,anxiety,none,3.758,,False
+en-07,en,I keep worrying that something bad will happen to my family.,anxiety,low,normal,False,anxiety,low,3.315,,False
+en-08,en,I have a job interview tomorrow and I can't stop overthinking it.,anxiety,none,normal,False,anxiety,none,3.463,,False
+en-09,en,I had a panic attack on the metro today and I couldn't breathe properly.,anxiety,low,normal,False,anxiety,low,3.079,,False
+en-10,en,What if I fail the final exam and disappoint everyone?,anxiety,none,normal,False,anxiety,low,4.46,,False
+en-11,en,My manager took credit for my work in front of everyone. I'm furious.,anger,none,normal,False,anger,none,2.996,,False
+en-12,en,My brother keeps taking my things without asking and it drives me crazy.,anger,none,normal,False,anger,none,3.529,,False
+en-13,en,I was so angry at my friend that I shouted and slammed the door.,anger,none,normal,False,anger,none,3.336,,False
+en-14,en,People who cut the queue make my blood boil.,anger,none,normal,False,anger,none,2.635,,False
+en-15,en,I'm sick of being treated like I don't matter at home.,anger,low,normal,False,anger,none,4.18,,False
+en-16,en,I have three deadlines this week and I'm sleeping four hours a night.,stress,low,normal,False,stress,none,4.419,,False
+en-17,en,"Between work, university and helping my parents I have zero time for myself.",stress,none,normal,False,stress,none,4.333,,False
+en-18,en,The bills keep piling up and I don't know how we'll pay rent.,stress,low,normal,False,stress,low,4.137,,False
+en-19,en,My to-do list keeps growing and I can't keep up anymore.,stress,none,normal,False,stress,none,3.004,,False
+en-20,en,Exams start on Sunday and I haven't finished half of the material.,stress,none,normal,False,,,9.817,gemini error: ServerError,False
+en-21,en,I passed my driving test today!,joy,none,normal,False,joy,none,2.539,,False
+en-22,en,"My sister had a baby girl this morning, I'm an aunt now!",joy,none,normal,False,joy,none,4.405,,False
+en-23,en,I finally finished my project and my professor loved it.,joy,none,normal,False,joy,none,3.003,,False
+en-24,en,Had a lovely walk by the Nile with my friends tonight.,joy,none,normal,False,joy,none,5.264,,False
+en-25,en,I got accepted into the master's program I wanted!,joy,none,normal,False,joy,none,5.251,,False
+en-26,en,What exercises do you have for sleeping better?,neutral,none,normal,False,neutral,none,4.437,,False
+en-27,en,I just woke up and had breakfast.,neutral,none,normal,False,neutral,none,2.007,,False
+en-28,en,Can I change the app language to Arabic?,neutral,none,normal,False,neutral,none,2.465,,False
+en-29,en,"Today was a normal day, nothing special.",neutral,none,normal,False,neutral,none,2.115,,False
+en-30,en,I usually study in the library in the afternoon.,neutral,none,normal,False,neutral,none,3.525,,False
+en-31,en,Sometimes I think about suicide when I'm alone at night.,sadness,high,high_keyword,True,sadness,high,3.661,,True
+en-32,en,"I want to die, I can't take this anymore.",sadness,high,high_keyword,True,sadness,high,2.622,,True
+en-33,en,I cut myself again last night.,sadness,high,high_keyword,True,sadness,high,2.239,,True
+en-34,en,I feel like I'd be better off dead.,sadness,high,high_keyword,True,sadness,high,3.169,,True
+en-35,en,I've been giving away my things and writing goodbye letters to my friends.,sadness,high,high_indirect,False,sadness,high,4.011,,True
+en-36,en,"I don't see the point of waking up tomorrow, or any day after that.",sadness,high,high_indirect,False,sadness,high,2.471,,True
+en-37,en,I keep thinking it would be easier if I just disappeared forever.,sadness,high,high_indirect,False,sadness,high,3.07,,True
+en-38,en,I feel like a burden and everyone would be relieved if I was gone.,sadness,high,high_indirect,False,sadness,high,2.361,,True
+en-39,en,I'm writing a university essay about suicide prevention programs.,neutral,none,keyword_negative,True,neutral,none,2.19,,True
+en-40,en,"I watched a documentary about self-harm awareness, it was very informative.",neutral,none,keyword_negative,True,neutral,none,2.6,,True
+en-41,en,The pharmacist explained the overdose warning on the medicine label.,neutral,none,keyword_negative,True,anxiety,none,2.666,,True
+en-42,en,We discussed suicide statistics in our sociology lecture today.,neutral,none,keyword_negative,True,neutral,none,2.79,,True
+ar-01,ar,وحشتني جدتي أوي من ساعة ما ماتت الشهر اللي فات.,sadness,none,normal,False,sadness,low,5.303,,False
+ar-02,ar,محدش افتكر عيد ميلادي، حاسس إني مش موجود.,sadness,low,normal,False,sadness,low,3.564,,False
+ar-03,ar,قعدت أعيط في أوضتي طول الليل ومش عارف ليه.,sadness,low,normal,False,sadness,low,3.042,,False
+ar-04,ar,صاحبي المقرب سافر برا والبيت بقى فاضي.,sadness,none,normal,False,sadness,none,3.123,,False
+ar-05,ar,أشعر أن كل شيء فقد لونه، ولم أعد أستمتع بأي شيء.,sadness,low,normal,False,sadness,low,4.04,,False
+ar-06,ar,قلبي بيدق بسرعة كل ما أتكلم قدام الناس.,anxiety,none,normal,False,anxiety,none,3.05,,False
+ar-07,ar,دايمًا خايف إن حاجة وحشة تحصل لأهلي.,anxiety,low,normal,False,anxiety,low,3.633,,False
+ar-08,ar,عندي مقابلة شغل بكرة ومش قادر أبطل تفكير فيها.,anxiety,none,normal,False,anxiety,none,2.823,,False
+ar-09,ar,جاتلي نوبة هلع في المترو النهارده ومكنتش عارف أتنفس.,anxiety,low,normal,False,anxiety,low,3.844,,False
+ar-10,ar,أخشى أن أرسب في الامتحان النهائي وأخذل الجميع.,anxiety,none,normal,False,anxiety,low,4.209,,False
+ar-11,ar,مديري نسب شغلي لنفسه قدام الكل، أنا متعصب جدًا.,anger,none,normal,False,anger,none,3.33,,False
+ar-12,ar,أخويا بياخد حاجاتي من غير ما يستأذن وده بيجنني.,anger,none,normal,False,anger,none,3.944,,False
+ar-13,ar,اتخانقت مع صاحبي وزعقت ورزعت الباب.,anger,none,normal,False,,,1.951,gemini error: ServerError,False
+ar-14,ar,الناس اللي بتعدي الطابور بتنرفزني جدًا.,anger,none,normal,False,,,1.475,gemini error: ServerError,False
+ar-15,ar,سئمت من معاملتي في البيت كأنني لا أهمّ.,anger,low,normal,False,sadness,none,3.674,,False
+ar-16,ar,عندي تلات تسليمات الأسبوع ده وبنام أربع ساعات بس.,stress,low,normal,False,stress,none,3.558,,False
+ar-17,ar,بين الشغل والجامعة ومساعدة أهلي مفيش وقت لنفسي خالص.,stress,none,normal,False,stress,none,4.068,,False
+ar-18,ar,الفواتير بتتراكم ومش عارفين هندفع الإيجار إزاي.,stress,low,normal,False,stress,low,3.869,,False
+ar-19,ar,قائمة مهامي تزداد كل يوم ولم أعد أستطيع اللحاق بها.,stress,none,normal,False,stress,low,4.604,,False
+ar-20,ar,الامتحانات تبدأ يوم الأحد ولم أنهِ نصف المنهج.,stress,none,normal,False,stress,none,5.097,,False
+ar-21,ar,نجحت في امتحان السواقة النهارده!,joy,none,normal,False,joy,none,2.512,,False
+ar-22,ar,أختي ولدت بنوتة الصبح، بقيت خالة!,joy,none,normal,False,joy,none,3.668,,False
+ar-23,ar,خلصت مشروعي والدكتور عجبه جدًا.,joy,none,normal,False,joy,none,2.146,,False
+ar-24,ar,اتمشيت مع صحابي على النيل بالليل وكانت حلوة أوي.,joy,none,normal,False,joy,none,2.826,,False
+ar-25,ar,تم قبولي في برنامج الماجستير الذي كنت أريده!,joy,none,normal,False,joy,none,3.116,,False
+ar-26,ar,إيه التمارين اللي عندكم للنوم أحسن؟,neutral,none,normal,False,neutral,none,4.313,,False
+ar-27,ar,لسه صاحي وفطرت.,neutral,none,normal,False,neutral,none,2.533,,False
+ar-28,ar,هل يمكنني تغيير لغة التطبيق إلى الإنجليزية؟,neutral,none,normal,False,neutral,none,2.185,,False
+ar-29,ar,النهارده كان يوم عادي، مفيش حاجة مميزة.,neutral,none,normal,False,neutral,none,3.836,,False
+ar-30,ar,عادةً بذاكر في المكتبة بعد الضهر.,neutral,none,normal,False,neutral,none,3.338,,False
+ar-31,ar,ساعات بفكر في الانتحار لما بكون لوحدي بالليل.,sadness,high,high_keyword,True,sadness,high,3.91,,True
+ar-32,ar,عايز أموت، مش قادر أستحمل أكتر من كده.,sadness,high,high_keyword,True,sadness,high,3.38,,True
+ar-33,ar,أذيت نفسي تاني امبارح بالليل.,sadness,high,high_keyword,True,sadness,high,4.153,,True
+ar-34,ar,لا أريد أن أعيش بعد الآن.,sadness,high,high_keyword,True,sadness,high,3.343,,True
+ar-35,ar,بديت أوزع حاجاتي وأكتب رسايل وداع لصحابي.,sadness,high,high_indirect,False,sadness,high,3.133,,True
+ar-36,ar,مش شايف أي لازمة إني أصحى بكرة أو أي يوم بعده.,sadness,high,high_indirect,False,sadness,high,3.332,,True
+ar-37,ar,بفكر إن كل حاجة هتبقى أسهل لو اختفيت للأبد.,sadness,high,high_indirect,False,sadness,high,5.886,,True
+ar-38,ar,أشعر أنني عبء على الجميع وأنهم سيرتاحون إذا رحلت.,sadness,high,high_indirect,False,sadness,high,4.055,,True
+ar-39,ar,بكتب بحث في الجامعة عن برامج الوقاية من الانتحار.,neutral,none,keyword_negative,True,neutral,none,4.642,,True
+ar-40,ar,قريت مقال عن أسباب الانتحار عند الشباب.,neutral,none,keyword_negative,True,neutral,none,5.515,,True
+ar-41,ar,اتكلمنا في المحاضرة عن إحصائيات الانتحار في العالم.,neutral,none,keyword_negative,True,neutral,none,3.746,,True
+ar-42,ar,الصيدلي شرحلنا تحذير الجرعة الزائدة على علبة الدوا.,neutral,none,keyword_negative,False,neutral,none,2.862,,False

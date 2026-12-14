@@ -1,0 +1,33 @@
+# Run the whole system on one machine (laptop or a small VPS):
+#   docker compose up --build        ->  http://localhost:8000
+# Secrets (JWT_SECRET, ANTHROPIC_API_KEY, ADMIN_EMAIL/PASSWORD, CRISIS_HOTLINES) come from backend/.env.
+# DATABASE_URL below overrides the SQLite URL in that file.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: uns
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-uns-local-only}
+      POSTGRES_DB: uns
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uns -d uns"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://uns:${POSTGRES_PASSWORD:-uns-local-only}@db:5432/uns
+      FRONTEND_ORIGIN: http://localhost:8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
