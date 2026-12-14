@@ -98,7 +98,9 @@ The app is then at http://localhost:8000: the React app at `/`, the API at `/api
 
 The container listens on `$PORT`. With `ENVIRONMENT=production` (the image's default) it refuses to start with the default JWT secret. Serve it over HTTPS only.
 
-## Hosting on Render and the Android app
+## Hosting on Railway or Render and the Android app
+
+**Railway (no card needed):** New Project > Deploy from GitHub repo > this repo (it uses the Dockerfile and `railway.json`). Add a PostgreSQL database to the project, then set on the web service: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `JWT_SECRET`, `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CRISIS_HOTLINES`. Under Settings > Networking click Generate Domain.
 
 **Website:** `render.yaml` is a Render Blueprint. In Render choose New > Blueprint, pick this repository, and fill in `GEMINI_API_KEY`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Render builds the Dockerfile, creates the PostgreSQL database and generates `JWT_SECRET`. The site can also be installed from the browser ("Add to Home screen"), because it is a PWA.
 
