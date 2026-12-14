@@ -10,9 +10,9 @@ This chapter reports the results of the test plan in section 4.3. It covers:
 - deployment;
 - the usability study.
 
-Section 5.10 lists the parts that are still to be completed, with their exact commands.
+Section 5.10 describes the hardening done after the pre-submission review, and section 5.11 lists the parts that are still to be completed, with their exact commands.
 
-> **Status:** all automated tests pass (**94 / 94** on SQLite; the 83 tests that existed in Sprint 6 were also run on PostgreSQL 16). The AI evaluation is complete (5.6). One result is still missing: the SUS usability study (5.9), which needs participants.
+> **Status:** all automated tests pass (**127 / 127** on SQLite, including the 33 hardening tests from 5.10; the 83 tests that existed in Sprint 6 were also run on PostgreSQL 16). The AI evaluation is complete (5.6). One result is still missing: the SUS usability study (5.9), which needs participants.
 
 ---
 
@@ -66,6 +66,11 @@ Command to run all automated tests (from `backend/`):
 | TC-18 | An admin account on a `.local` domain can log in (regression for defect D-01) | `test_auth::test_login_accepts_local_domain_accounts` | ✅ Pass |
 | TC-19 | The production server returns the React app for page routes, but still returns 404 for unknown `/api` paths and blocks `../` path tricks | `test_frontend::test_spa_routes_assets_and_api` | ✅ Pass |
 | TC-20 | The evaluation script computes correct metrics and refuses a paid run without an API key | `test_eval.py` (4 tests) | ✅ Pass |
+| TC-21 | Login, registration and chat are rate limited (HTTP 429 with `Retry-After`); limits can be switched off | `test_security_hardening.py` (4 tests) | ✅ Pass |
+| TC-22 | Login sets an httpOnly, SameSite=Strict cookie that authenticates; logout expires it; weak passwords are rejected | `test_security_hardening.py` (5 tests) | ✅ Pass |
+| TC-23 | Crisis keywords match typos, stretched letters, look-alike digits and Franco-Arabic, without false alarms on near-miss words (انتصار, "dine", "putting myself") or informational messages | `test_crisis_keywords.py` (19 tests) | ✅ Pass |
+| TC-24 | Gemini is retried once after a server error, not after a timeout | `test_gemini.py` (3 new tests) | ✅ Pass |
+| TC-25 | The therapist queue counts open and overdue cases and is therapist-only | `test_therapist.py` (2 new tests) | ✅ Pass |
 
 **Automated tests by area:**
 
@@ -74,17 +79,19 @@ Command to run all automated tests (from `backend/`):
 | Authentication and roles | 12 |
 | Chat and AI flow | 10 |
 | AI service (parsing, keywords, fallback) | 17 |
-| Gemini provider (fake client: safety block, truncation, timeout, provider switch) | 11 |
+| Gemini provider (fake client: safety block, truncation, timeout, retry, provider switch) | 14 |
 | Exercises, mood, progress | 13 |
 | Community and reports | 7 |
-| Therapist review | 5 |
+| Therapist review and alert queue | 7 |
+| Security hardening (rate limits, cookie, password rule) | 9 |
+| Crisis keyword robustness | 19 |
 | Admin panel | 5 |
 | Account (profile, deletion, replies) | 3 |
 | Models, constraints, seed | 4 |
 | End-to-end journey | 1 |
 | Evaluation script | 4 |
 | Frontend serving | 2 |
-| **Total** | **94, all passing** |
+| **Total** | **127, all passing** |
 
 ---
 
@@ -249,6 +256,18 @@ Confusion matrix (rows = expected, columns = predicted):
 
 **Choice of model.** `gemini-3.5-flash` was tested first. Its quality was similar on a small sample, but its free tier allows only **20 requests per day**, which is too few for this evaluation or for a pilot, so `gemini-3.5-flash-lite` became the default. A production deployment should use a paid tier for two reasons: higher limits and better availability, and Google does not use paid-tier API data to improve its products (see the privacy note in 4.1.5). The code also supports Claude (`LLM_PROVIDER=anthropic`) without changes.
 
+### 5.6.4 Keyword check after the hardening (re-scored)
+
+After the review the keyword check was made more tolerant (details in 5.10.3). It was re-scored with `python -m eval.evaluate --rescore`, which runs the new keyword check on the same 84 messages and reuses the LLM answers saved from the run in 5.6.3, so no new API calls were made. The previous report is kept as `eval/results/report_2026-12-05_v1-keywords.md`.
+
+| Detector | High-risk recall | Precision | Missed | False alarms |
+|---|---|---|---|---|
+| Keyword check only (before) | 0.50 | 0.53 | 8 | 7 |
+| Keyword check only (after) | 0.50 | **1.00** | 8 | **0** |
+| **Combined (after, as deployed)** | **1.00** | **1.00** | **0** | **0** |
+
+**Honest reading.** The 7 false alarms disappeared because messages that only *mention* a crisis topic in a clearly informational context (essay, lecture, statistics, prevention, medicine label) are now left to the LLM. Some of those context words were chosen while looking at this same dataset, so the "after" precision is optimistic: it shows the rule works as intended, not how it performs on new messages. A fresh, held-out set is needed to measure it fairly. Recall of the keyword check alone did not change, as expected: indirect messages have no crisis word, which is exactly why the LLM is part of the design.
+
 ---
 
 ## 5.7 Performance
@@ -319,7 +338,68 @@ The system is deployed as **one Docker container**: the FastAPI API, the admin p
 
 ---
 
-## 5.10 Remaining Work and Limitations
+## 5.10 Hardening After the Pre-Submission Review
+
+A review of the finished system listed its weak points. The ones that code could fix were fixed and tested (TC-21 to TC-25). The ones that need people (the SUS study, a clinical review) are still open and are listed in 5.11; no results were invented for them.
+
+### 5.10.1 Rate limiting
+
+An in-memory sliding-window limiter (`app/ratelimit.py`, no new library) now protects:
+
+| Endpoint | Limit (default) | Why |
+|---|---|---|
+| `POST /api/auth/login` | 10 attempts per 15 min per IP + email, 20 per email, 50 per IP | Slows password guessing |
+| `POST /api/auth/register` | 10 per hour per IP | Stops scripted account creation (a class on one Wi-Fi shares an IP, so the limit is not lower) |
+| `POST /api/sessions/{id}/messages` | 15 per minute per user | Protects the LLM quota and cost |
+
+Over the limit the API answers **HTTP 429** with a `Retry-After` header, and the app shows "Too many attempts. Please wait a few minutes". All limits are settings (`RATE_LIMIT_ENABLED`, `LOGIN_ATTEMPTS_PER_15MIN`, ...). *Limitation:* counters live in the app process, which fits the single-container deploy; several replicas would need a shared store such as Redis.
+
+### 5.10.2 Session token in an httpOnly cookie
+
+Before, the JWT was kept in `localStorage`, where any injected script could read it. Now the server sets it as a cookie with `HttpOnly` (scripts cannot read it), `SameSite=Strict` (never sent with requests started by another site, which blocks CSRF), `Secure` in production, and `Path=/api`. A new `POST /api/auth/logout` expires it. The `Authorization: Bearer` header still works for API clients and the tests. Old tokens left in `localStorage` are deleted on the first visit. Verified in a real browser: after login `localStorage` and `document.cookie` are empty, a page reload keeps the session, and logout ends it.
+
+Registration also requires at least one letter and one number in the password, which rejects choices such as `12345678` or `password`.
+
+### 5.10.3 More tolerant crisis keywords
+
+The keyword check used exact matching. It now also catches:
+- **typos** in English words of 5+ letters (one changed, missing, extra or swapped letter, first letter kept): "sucide", "kil myslef";
+- **stretched letters**: "dieeee", «اموووت»;
+- **look-alike digits**: "su1cide";
+- **Franco-Arabic** (Egyptian Arabic in Latin letters): "3ayez amoot", "entehar";
+- **punctuation** inside phrases: "don't", "self-harm".
+
+Arabic is deliberately **not** fuzzy-matched: one changed letter often makes another everyday word (انتحار "suicide" / انتصار "victory", انتحر / انتظر "wait"), which would flood therapists with false alarms. Arabic is matched exactly after normalisation, which already covers hamza, taa marbuta, alef maqsura, diacritics and prefixes such as «بال».
+
+Topic words ("suicide", "overdose", «الانتحار») are ignored when the message is clearly informational. First-person phrases ("kill myself", «عايز اموت») are never ignored, even in such a message. Every message still goes to the LLM, so an informational message that also hides real risk is caught there. Results are in 5.6.4.
+
+### 5.10.4 AI failures and latency
+
+The 3 failed calls in 5.6.3 were all *503 model overloaded*. The Gemini service now retries **once** after a server error (5xx) or a rate limit (429), after 0.5 s, but only if the first attempt failed within 6 s, so a slow failure never doubles the user's wait. Timeouts are not retried. The fallback reply and the keyword check are unchanged. The latency figures in 5.6.3 were not re-measured: that needs a new paid or free-tier run, so they are reported as they were.
+
+### 5.10.5 Therapist alerts
+
+Before, a therapist only saw a new case by opening the list. Now:
+- a new endpoint `GET /api/therapist/queue` returns the number of open cases, how many are overdue, and the newest case id;
+- the therapist screens poll it every 30 s and show the open count as a badge on the "Risk cases" link (red when a case is overdue) and in the browser tab title, for example "(2) Uns";
+- the therapist can turn on browser notifications; a notification appears when a new case arrives while Uns is open;
+- each open case shows how long it has waited, and cases older than the response target (`FLAG_RESPONSE_TARGET_MINUTES`, default 60) are marked **Overdue** with a warning at the top of the list.
+
+*Limitation:* there is no push server, so alerts reach a therapist only while Uns is open in a tab. E-mail or SMS alerts and an on-call rota are future work.
+
+### 5.10.6 Not changed, and why
+
+| Weak point | Status |
+|---|---|
+| Email verification | Not added. It needs an e-mail sending service (SMTP account or provider API key) that the free hosting does not include. Rate limiting on registration reduces fake-account spam in the meantime. |
+| No real users (SUS) | Still pending (5.9). Needs participants. |
+| No clinical validation | Still pending. The exercises and the crisis flow need review by a mental-health professional before a public launch. |
+| Small, self-written evaluation set | Unchanged. A held-out set written by someone else is the next step. |
+| Free hosting sleeps; the APK opens the website | Unchanged. A deliberate MVP choice (one codebase); a paid plan removes the sleep. |
+
+---
+
+## 5.11 Remaining Work and Limitations
 
 | Item | Status | Action |
 |---|---|---|
@@ -327,6 +407,8 @@ The system is deployed as **one Docker container**: the FastAPI API, the admin p
 | Crisis hotline numbers | Pending | Confirm current Egyptian numbers, then set `CRISIS_HOTLINES` |
 | Exercise content | Needs review | A mental-health professional should review the 18 bilingual exercises |
 | Docker image build | Not run locally | `docker compose up --build` on the target server |
+| Email verification | Not implemented | Needs an e-mail sending service (5.10.6) |
+| Keyword-check precision on new data | Not measured | Write a held-out evaluation set (5.6.4) |
 
 **Limitations of this evaluation:**
 - The AI dataset is small (84 messages) and was written by the developer, so results show the approach works but do not prove it generalizes.

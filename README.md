@@ -57,6 +57,7 @@ cd backend && TEST_DATABASE_URL="postgresql+psycopg://user:pass@localhost/uns_te
 
 ```bash
 cd backend && .venv/bin/python -m eval.evaluate --keywords-only   # free
+cd backend && .venv/bin/python -m eval.evaluate --rescore         # free: new keyword check + saved LLM answers
 cd backend && .venv/bin/python -m eval.evaluate --delay 7         # keyword check + the LLM in LLM_PROVIDER (delay: free-tier rate limit)
 cd backend && .venv/bin/python -m eval.perf                       # endpoint timings; needs the server running
 ```

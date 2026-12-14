@@ -12,12 +12,13 @@ GOOD = '{"emotion": "anxiety", "risk_level": "low", "reply": "خد نفس عمي
 
 
 class FakeModels:
-    def __init__(self, text=GOOD, reason="STOP", error=None):
+    def __init__(self, text=GOOD, reason="STOP", error=None, fail_times=None):
         self.text, self.reason, self.error, self.calls = text, reason, error, []
+        self.fail_times = fail_times   # None = always raise `error`; N = only the first N calls
 
     def generate_content(self, model, contents, config):
         self.calls.append((model, contents, config))
-        if self.error:
+        if self.error and (self.fail_times is None or len(self.calls) <= self.fail_times):
             raise self.error
         cand = SimpleNamespace(finish_reason=SimpleNamespace(name=self.reason) if self.reason else None)
         return SimpleNamespace(candidates=[cand], text=self.text)
@@ -70,3 +71,32 @@ def test_provider_switch(monkeypatch):
     assert isinstance(ai_service.make_ai_service(), GeminiService)
     monkeypatch.setattr(settings, "llm_provider", "anthropic")
     assert isinstance(ai_service.make_ai_service(), ai_service.AIService)
+
+
+class FakeServerError(Exception):
+    code = 503
+
+
+@pytest.fixture()
+def no_retry_wait(monkeypatch):
+    monkeypatch.setattr(ai_service, "RETRY_DELAY_SECONDS", 0)
+
+
+def test_gemini_retries_once_after_server_error(no_retry_wait):
+    models = FakeModels(error=FakeServerError("overloaded"), fail_times=1)
+    r = svc(models).analyze("x", [], "en")
+    assert r.emotion == Emotion.ANXIETY and len(models.calls) == 2
+
+
+def test_gemini_gives_up_after_retries(no_retry_wait):
+    models = FakeModels(error=FakeServerError("down"))
+    with pytest.raises(LLMError):
+        svc(models).analyze("x", [], "en")
+    assert len(models.calls) == 1 + settings.llm_retries
+
+
+def test_gemini_does_not_retry_timeouts(no_retry_wait):
+    models = FakeModels(error=TimeoutError("slow"))
+    with pytest.raises(LLMError):
+        svc(models).analyze("x", [], "en")
+    assert len(models.calls) == 1

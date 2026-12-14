@@ -40,10 +40,9 @@ let count = 0;
 
 async function shoot(lang, token, name, path, { viewport = DESKTOP, full = true, before } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: lang === "ar" ? "ar-EG" : "en-US" });
-  await ctx.addInitScript(([l, t]) => {
-    localStorage.setItem("uns_lang", l);
-    if (t) localStorage.setItem("uns_token", t); else localStorage.removeItem("uns_token");
-  }, [lang, token || ""]);
+  await ctx.addInitScript((l) => localStorage.setItem("uns_lang", l), lang);
+  // The app keeps the login in an httpOnly cookie (path /api), so hand the browser that cookie.
+  if (token) await ctx.addCookies([{ name: "uns_token", value: token, domain: new URL(BASE).hostname, path: "/api" }]);
   const page = await ctx.newPage();
   await page.goto(BASE + path, { waitUntil: "networkidle" });
   if (before) await before(page);

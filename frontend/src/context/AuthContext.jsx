@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, setUnauthorizedHandler, tokenStore } from "../api/client";
+import { api, setUnauthorizedHandler } from "../api/client";
 import { setLanguage } from "../i18n";
 
 const AuthContext = createContext(null);
@@ -9,31 +9,33 @@ export const homeFor = (role) =>
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(Boolean(tokenStore.get()));
+  // The session cookie is httpOnly, so ask the server whether we are logged in.
+  const [loading, setLoading] = useState(true);
+
+  // Session expired or rejected: forget the user locally (the cookie is already invalid).
+  const dropSession = useCallback(() => setUser(null), []);
 
   const logout = useCallback(() => {
-    tokenStore.clear();
     setUser(null);
+    api("/auth/logout", { method: "POST", auth: false }).catch(() => {});  // server clears the cookie
   }, []);
 
   const applySession = useCallback((data) => {
-    tokenStore.set(data.access_token);
     setUser(data.user);
     setLanguage(data.user.language);
     return data.user;
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(logout);
-    if (!tokenStore.get()) return;
-    api("/auth/me")
+    setUnauthorizedHandler(dropSession);
+    api("/auth/me", { auth: false })
       .then((u) => {
         setUser(u);
         setLanguage(u.language);
       })
-      .catch(logout)
+      .catch(dropSession)
       .finally(() => setLoading(false));
-  }, [logout]);
+  }, [dropSession]);
 
   const value = useMemo(
     () => ({

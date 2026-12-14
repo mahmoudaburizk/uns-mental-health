@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -36,20 +36,43 @@ def create_access_token(user: User) -> str:
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
+def set_auth_cookie(response: Response, token: str) -> None:
+    """Give the browser the token as an httpOnly cookie, so page scripts (and XSS) cannot read it.
+
+    SameSite=Strict: the browser never sends it with a request started by another site (CSRF).
+    """
+    response.set_cookie(
+        settings.auth_cookie_name,
+        token,
+        max_age=settings.jwt_expire_hours * 3600,
+        httponly=True,
+        secure=settings.environment == "production",   # HTTPS only on the real deploy
+        samesite="strict",
+        path="/api",
+    )
+
+
+def clear_auth_cookie(response: Response) -> None:
+    response.delete_cookie(settings.auth_cookie_name, path="/api")
+
+
 def get_current_user(
+    request: Request,
     creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    """Token from the Authorization header (API clients, tests) or the httpOnly cookie (browser)."""
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Not authenticated",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    if creds is None:
+    token = creds.credentials if creds is not None else request.cookies.get(settings.auth_cookie_name)
+    if not token:
         raise unauthorized
     try:
         payload = jwt.decode(
-            creds.credentials, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
+            token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
         )
         user_id = int(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError):

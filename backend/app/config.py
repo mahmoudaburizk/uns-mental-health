@@ -27,6 +27,18 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-secret-change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_hours: int = 24
+    # The browser keeps the token in an httpOnly cookie (JavaScript cannot read it).
+    auth_cookie_name: str = "uns_token"
+
+    # Rate limits (per client IP, or per user for the chat). RATE_LIMIT_ENABLED=false turns them off.
+    rate_limit_enabled: bool = True
+    login_attempts_per_15min: int = 10      # per IP + email: slows password guessing
+    login_requests_per_15min: int = 50      # per IP, all emails together
+    registrations_per_hour: int = 10        # per IP (a class on one Wi-Fi shares an IP)
+    chat_messages_per_minute: int = 15      # per user: protects the LLM quota
+
+    # Therapist dashboard: an open risk case older than this is shown as overdue.
+    flag_response_target_minutes: int = 60
     frontend_origin: str = "http://localhost:5173"
     # Built React app (npm run build). If it exists, FastAPI serves it at "/" (single-process deploy).
     frontend_dist: str = str(BACKEND_DIR.parent / "frontend" / "dist")
@@ -50,6 +62,7 @@ class Settings(BaseSettings):
     llm_model: str = "claude-opus-5-5"
     llm_effort: str = "low"          # low | medium | high - low keeps chat replies fast
     llm_timeout_seconds: float = 20.0
+    llm_retries: int = 1             # extra attempts after a temporary error (5xx, timeout, 429)
     llm_fallbacks: bool = True       # server-side refusal fallback
 
     # Comma-separated crisis lines shown with the crisis notice, e.g. "Hotline name: number".

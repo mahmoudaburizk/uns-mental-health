@@ -71,7 +71,7 @@
     "register_title": "Create your account",
     "email": "Email",
     "password": "Password",
-    "password_hint": "At least 8 characters",
+    "password_hint": "At least 8 characters, with a letter and a number",
     "display_name": "Your name (only you will see it)",
     "language": "Preferred language",
     "accept_terms": "I understand that Uns is a support tool, not a replacement for professional care or emergency services.",
@@ -82,7 +82,7 @@
     "invalid_credentials": "Wrong email or password.",
     "email_taken": "This email is already registered.",
     "disabled": "This account has been disabled.",
-    "check_details": "Please check your details: use a valid email address and a password of 8-72 characters."
+    "check_details": "Please check your details: use a valid email address and a password of 8-72 characters with at least one letter and one number."
   },
   "dashboard": {
     "hello": "Hello, {{name}}",
@@ -225,7 +225,15 @@
     "back": "Back to cases",
     "user_msg": "User",
     "bot_msg": "Uns",
-    "privacy": "You only see this conversation. The user's identity is hidden."
+    "privacy": "You only see this conversation. The user's identity is hidden.",
+    "waiting": "Waiting {{time}}",
+    "overdue": "Overdue",
+    "overdue_n": "{{count}} case(s) waiting longer than {{minutes}} minutes.",
+    "alerts_on": "Turn on alerts",
+    "alerts_enabled": "Alerts are on: you'll get a notification when a new case arrives while this page is open.",
+    "alerts_blocked": "Notifications are blocked in this browser. The badge and page title still show new cases.",
+    "new_case": "New risk case",
+    "new_case_d": "A user may need help. Open Uns to review."
   },
   "admin": {
     "title": "Administration",
@@ -251,6 +259,7 @@
     "cancel": "Cancel",
     "back": "Back",
     "not_found": "Page not found",
-    "home": "Go home"
+    "home": "Go home",
+    "too_many": "Too many attempts. Please wait a few minutes and try again."
   }
 }

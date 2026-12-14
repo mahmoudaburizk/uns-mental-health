@@ -3,16 +3,17 @@
 Privacy rule: a therapist sees only the session that contains the flagged message,
 and the user only by anon_alias - never email or display name.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models import FlagStatus, RiskFlag, Role, User
-from app.schemas import FlagDetailOut, FlagSummaryOut, FlagUpdateIn, MessageOut
+from app.schemas import FlagDetailOut, FlagQueueOut, FlagSummaryOut, FlagUpdateIn, MessageOut
 from app.security import require_role
 
 router = APIRouter(prefix="/api/therapist", tags=["therapist"])
@@ -35,6 +36,21 @@ def _get_flag(db: Session, flag_id: int) -> RiskFlag:
     if flag is None:
         raise HTTPException(status_code=404, detail="Flag not found")
     return flag
+
+
+@router.get("/queue", response_model=FlagQueueOut)
+def queue(_: User = Depends(current_therapist), db: Session = Depends(get_db)):
+    """Open cases at a glance. The web app polls this every 30 s to alert the therapist."""
+    is_open = RiskFlag.status == FlagStatus.OPEN
+    count, oldest, newest = db.execute(
+        select(func.count(RiskFlag.id), func.min(RiskFlag.created_at), func.max(RiskFlag.id)).where(is_open)
+    ).one()
+    deadline = datetime.now(timezone.utc) - timedelta(minutes=settings.flag_response_target_minutes)
+    overdue = db.scalar(select(func.count(RiskFlag.id)).where(is_open, RiskFlag.created_at < deadline))
+    return FlagQueueOut(
+        open_count=count, overdue_count=overdue or 0, oldest_open_at=oldest, newest_open_id=newest,
+        target_minutes=settings.flag_response_target_minutes,
+    )
 
 
 @router.get("/flags", response_model=List[FlagSummaryOut])
