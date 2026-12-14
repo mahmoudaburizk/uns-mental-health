@@ -3,7 +3,7 @@
   "appName": "أُنس Uns",
   "webDir": "dist",
   "server": {
-    "url": "https://uns-mental-health.onrender.com",
+    "url": "https://uns-mental-health-production.up.railway.app",
     "androidScheme": "https"
   },
   "android": {

@@ -9,7 +9,7 @@ on:
       app_url:
         description: "Hosted site the app opens (your Render URL)"
         required: true
-        default: "https://uns-mental-health.onrender.com"
+        default: "https://uns-mental-health-production.up.railway.app"
   push:
     branches: [main]
     paths: ["frontend/**", ".github/workflows/android-apk.yml"]
@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: frontend
     env:
-      APP_URL: ${{ inputs.app_url || vars.APP_URL || 'https://uns-mental-health.onrender.com' }}
+      APP_URL: ${{ inputs.app_url || vars.APP_URL || 'https://uns-mental-health-production.up.railway.app' }}
     steps:
       - uses: actions/checkout@v4
 
