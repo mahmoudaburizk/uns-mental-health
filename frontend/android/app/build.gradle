@@ -37,6 +37,7 @@ android {
             signingConfig signingConfigs.demo
         }
         release {
+            signingConfig signingConfigs.demo
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
