@@ -25,6 +25,7 @@ function authError(t, err, isRegister) {
   if (err.status === 0) return t("common.network");
   if (err.status === 401) return t("auth.invalid_credentials");
   if (err.status === 403) return t("auth.disabled");
+  if (err.status === 429) return t("common.too_many");
   if (isRegister && err.status === 400) return t("auth.email_taken");
   if (err.status === 422) return t("auth.check_details");
   return t("common.error");

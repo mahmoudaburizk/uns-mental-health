@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import (
     ChatSession, Emotion, FlagSource, Message, RiskFlag, RiskLevel, Role, Sender, User,
 )
+from app.ratelimit import limiter
 from app.recommender import recommend
 from app.schemas import (
     ChatReplyOut, CrisisNoticeOut, MessageIn, MessageOut, RecommendedExerciseOut,
@@ -63,6 +64,7 @@ def send_message(
     db: Session = Depends(get_db),
     ai: Analyzer = Depends(get_ai_service),
 ):
+    limiter.hit(f"chat:{user.id}", settings.chat_messages_per_minute, 60)
     session = _own_session(db, session_id, user)
     language = user.language.value
 

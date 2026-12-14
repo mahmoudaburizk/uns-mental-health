@@ -12,6 +12,7 @@ Design (report 4.1.4/4.1.5):
 """
 import json
 import logging
+import time
 from dataclasses import dataclass
 from typing import List, Optional, Protocol, Sequence, Tuple
 
@@ -129,6 +130,16 @@ class AIService:
         return parse_analysis(text_block)
 
 
+def _is_transient(exc: Exception) -> bool:
+    """Worth one quick retry: server errors (5xx) and rate limits (429). Not timeouts (already slow)."""
+    code = getattr(exc, "code", None)
+    return isinstance(code, int) and (code >= 500 or code == 429)
+
+
+RETRY_DELAY_SECONDS = 0.5
+RETRY_ONLY_IF_FASTER_THAN = 6.0   # never retry after a slow failure: the user is already waiting
+
+
 class GeminiService:
     """Same contract as AIService, backed by Google Gemini (google-genai SDK).
 
@@ -167,15 +178,26 @@ class GeminiService:
             max_output_tokens=4000,
             thinking_config=types.ThinkingConfig(thinking_budget=settings.gemini_thinking_budget),
         )
-        try:
-            response = self.client.models.generate_content(
-                model=settings.gemini_model, contents=contents, config=config
-            )
-        except LLMError:
-            raise
-        except Exception as exc:                  # API, network, timeout, auth: all mean "use the fallback"
-            logger.error("Gemini error: %s: %s", type(exc).__name__, exc)
-            raise LLMError(f"gemini error: {type(exc).__name__}") from exc
+        start = time.monotonic()
+        attempt = 0
+        while True:
+            try:
+                response = self.client.models.generate_content(
+                    model=settings.gemini_model, contents=contents, config=config
+                )
+                break
+            except LLMError:
+                raise
+            except Exception as exc:              # API, network, timeout, auth: all mean "use the fallback"
+                elapsed = time.monotonic() - start
+                if (_is_transient(exc) and attempt < settings.llm_retries
+                        and elapsed < RETRY_ONLY_IF_FASTER_THAN):
+                    attempt += 1
+                    logger.warning("Gemini %s after %.1fs, retry %d", type(exc).__name__, elapsed, attempt)
+                    time.sleep(RETRY_DELAY_SECONDS)
+                    continue
+                logger.error("Gemini error: %s: %s", type(exc).__name__, exc)
+                raise LLMError(f"gemini error: {type(exc).__name__}") from exc
 
         candidate = (response.candidates or [None])[0]
         reason = getattr(getattr(candidate, "finish_reason", None), "name", None)

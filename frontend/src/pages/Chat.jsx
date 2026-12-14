@@ -83,7 +83,7 @@ export default function Chat() {
     } catch (err) {
       setMessages((m) => m.filter((x) => x.id !== "pending"));
       setText(content);
-      setSendError(err.status === 0 ? errorText(t, err) : t("chat.error_send"));
+      setSendError(err.status === 0 ? errorText(t, err) : err.status === 429 ? t("common.too_many") : t("chat.error_send"));
     } finally {
       setSending(false);
     }

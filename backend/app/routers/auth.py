@@ -1,18 +1,34 @@
 """Authentication endpoints: register, login, current user (FR-01, FR-02)."""
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.accounts import create_user, get_user_by_email
 from app.database import get_db
 from app.models import User
 from app.schemas import LoginIn, RegisterIn, TokenOut, UserOut
-from app.security import create_access_token, get_current_user, verify_password
+from app.config import settings
+from app.ratelimit import client_ip, limit_by_ip, limiter
+from app.security import (
+    clear_auth_cookie, create_access_token, get_current_user, set_auth_cookie, verify_password,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-@router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-def register(data: RegisterIn, db: Session = Depends(get_db)):
+def _session(response: Response, user: User) -> TokenOut:
+    token = create_access_token(user)
+    set_auth_cookie(response, token)
+    # The token is also in the body for API clients; the web app ignores it and relies on the cookie.
+    return TokenOut(access_token=token, user=UserOut.model_validate(user))
+
+
+@router.post(
+    "/register",
+    response_model=TokenOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_by_ip("register", lambda: settings.registrations_per_hour, 3600))],
+)
+def register(data: RegisterIn, response: Response, db: Session = Depends(get_db)):
     if not data.accepted_terms:
         raise HTTPException(status_code=400, detail="You must accept the terms and disclaimer")
     if get_user_by_email(db, data.email):
@@ -20,17 +36,30 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
     # Public registration always creates a normal user; therapists are created by the admin.
     user = create_user(db, data.email, data.password, data.display_name, data.language)
     db.commit()
-    return TokenOut(access_token=create_access_token(user), user=UserOut.model_validate(user))
+    return _session(response, user)
 
 
-@router.post("/login", response_model=TokenOut)
-def login(data: LoginIn, db: Session = Depends(get_db)):
+@router.post(
+    "/login",
+    response_model=TokenOut,
+    dependencies=[Depends(limit_by_ip("login", lambda: settings.login_requests_per_15min, 900))],
+)
+def login(data: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
+    # Per account too, so one email cannot be guessed at quickly even from changing addresses.
+    limiter.hit(f"login-email:{data.email.strip().lower()}", settings.login_attempts_per_15min * 2, 900)
+    limiter.hit(f"login-ip-email:{client_ip(request)}:{data.email.strip().lower()}",
+                settings.login_attempts_per_15min, 900)
     user = get_user_by_email(db, data.email)
     if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account disabled")
-    return TokenOut(access_token=create_access_token(user), user=UserOut.model_validate(user))
+    return _session(response, user)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(response: Response):
+    clear_auth_cookie(response)
 
 
 @router.get("/me", response_model=UserOut)

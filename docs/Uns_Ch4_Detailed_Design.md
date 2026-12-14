@@ -82,7 +82,7 @@ uns/
 │   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── api/client.js        # fetch wrapper, attaches JWT
+│   │   ├── api/client.js        # fetch wrapper (session in httpOnly cookie)
 │   │   ├── i18n/                # index.js, ar.json, en.json
 │   │   ├── context/AuthContext.jsx
 │   │   ├── components/          # Layout (navbar, language switch, disclaimer), ProtectedRoute,
@@ -110,7 +110,8 @@ Every endpoint starts with `/api`. **Auth** shows who can call it: everyone (pub
 | # | Method | Endpoint | Auth | Purpose | FR |
 |---|---|---|---|---|---|
 | 1 | POST | `/auth/register` | public | Create account (email, password, display_name, language, accepted_terms) | FR-01 |
-| 2 | POST | `/auth/login` | public | Returns JWT + role + language | FR-02 |
+| 2 | POST | `/auth/login` | public | Sets the JWT as an httpOnly cookie; returns role + language | FR-02 |
+| 2b | POST | `/auth/logout` | public | Expires the session cookie | FR-02 |
 | 3 | GET | `/auth/me` | any | Current user profile | FR-02 |
 | 4 | PATCH | `/users/me` | any | Update display name / language | FR-03 |
 | 5 | DELETE | `/users/me` | user | Delete account + all data (cascade) | FR-15 |
@@ -135,6 +136,7 @@ Every endpoint starts with `/api`. **Auth** shows who can call it: everyone (pub
 | 23 | GET | `/therapist/flags?status=open` | therapist | Risk flag queue | FR-16 |
 | 24 | GET | `/therapist/flags/{id}` | therapist | Flag + messages of that session only | FR-17 |
 | 25 | PATCH | `/therapist/flags/{id}` | therapist | Reply + set status (reviewed / closed) | FR-18 |
+| 25b | GET | `/therapist/queue` | therapist | Open and overdue case counts, polled for alerts | FR-16 |
 | 26 | GET | `/admin/stats` | admin | Counts: users, sessions, open flags, pending reports | FR-22 |
 | — | UI | `/admin` (SQLAdmin) | admin | Manage users, therapists, exercises, moderation | FR-19–21 |
 
@@ -220,7 +222,8 @@ There is no ML here, just a simple rule:
 The `neutral` and `joy` emotions map to general wellbeing exercises such as gratitude journaling and mindful breathing.
 
 ### 4.1.7 Security and Roles
-- Passwords are hashed with **bcrypt**. A **JWT** access token lasts 24 hours and is sent as `Authorization: Bearer`.
+- Passwords are hashed with **bcrypt** and must have at least 8 characters with a letter and a number. A **JWT** access token lasts 24 hours. The browser receives it as an `HttpOnly`, `SameSite=Strict` cookie (scripts cannot read it, other sites cannot use it); API clients may send it as `Authorization: Bearer`.
+- Login, registration and chat messages are **rate limited** (HTTP 429), see 5.10.1.
 - A `require_role("user" | "therapist" | "admin")` dependency protects each router.
 - Ownership checks: a user can only access their own sessions, mood entries and user exercises.
 - SQLAdmin uses its own login backend that accepts **admin** accounts only.
@@ -284,7 +287,7 @@ The project does not train a model. It uses two small datasets prepared by the d
 1. **Exercise content (`seed/exercises.json`)**
    - 18 exercises: 3 for each of the 6 emotions (sadness, anxiety, anger, stress, joy, neutral), 7 CBT and 11 DBT.
    - Examples: thought record, cognitive reframing, behavioural activation, 4-7-8 breathing, TIPP, 5-4-3-2-1 grounding, opposite action, and the "STOP" skill.
-   - Each exercise has a title and steps in both Arabic and English, an approach (CBT or DBT), a target emotion and a duration. The content was based on reputable sources (NHS, APA, Linehan's DBT skills). It has not yet been reviewed by a mental-health professional (5.10).
+   - Each exercise has a title and steps in both Arabic and English, an approach (CBT or DBT), a target emotion and a duration. The content was based on reputable sources (NHS, APA, Linehan's DBT skills). It has not yet been reviewed by a mental-health professional (5.11).
 2. **AI evaluation set (`eval/eval_set.csv`)**
    - 84 short messages: 42 in Arabic (Modern Standard and Egyptian dialect) and 42 in English, all written and labelled by the developer. No real user data is used.
    - Columns: `id, language, text, emotion, risk_level, case_type`.
