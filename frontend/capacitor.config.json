@@ -8,5 +8,11 @@
   },
   "android": {
     "backgroundColor": "#ffffff"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT",
+      "initialViewportFitValueHint": "cover"
+    }
   }
 }
