@@ -49,7 +49,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-stone-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <Link to="/"><Logo /></Link>
           <nav className="hidden flex-1 items-center gap-1 lg:flex">
