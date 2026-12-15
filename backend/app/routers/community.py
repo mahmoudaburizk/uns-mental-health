@@ -16,12 +16,15 @@ from app.schemas import (
 )
 from app.security import require_role
 
+# All endpoints here start with /api; only normal users use the community.
 router = APIRouter(prefix="/api", tags=["community"])
 current_user = require_role(Role.USER)
 
+# Posts per page.
 PAGE_SIZE = 20
 
 
+# Load a post or answer 404 if it is missing or hidden by the admin.
 def _visible_post(db: Session, post_id: int) -> Post:
     post = db.get(Post, post_id)
     if post is None or post.is_hidden:
@@ -29,6 +32,7 @@ def _visible_post(db: Session, post_id: int) -> Post:
     return post
 
 
+# Number of visible comments for each post, in one query.
 def _comment_counts(db: Session, post_ids: List[int]) -> Dict[int, int]:
     if not post_ids:
         return {}
@@ -40,6 +44,7 @@ def _comment_counts(db: Session, post_ids: List[int]) -> Dict[int, int]:
     return dict(rows)
 
 
+# Public view of a post: alias only, plus is_mine so the frontend can mark my own posts.
 def _post_out(post: Post, user: User, comment_count: int) -> PostOut:
     return PostOut(
         id=post.id, author=post.user.anon_alias, content=post.content,
@@ -54,6 +59,7 @@ def _comment_out(c: Comment, user: User) -> CommentOut:
     )
 
 
+# GET /api/posts: newest visible posts, one page at a time.
 @router.get("/posts", response_model=List[PostOut])
 def list_posts(
     page: int = Query(default=1, ge=1),
@@ -71,6 +77,7 @@ def list_posts(
     return [_post_out(p, user, counts.get(p.id, 0)) for p in posts]
 
 
+# POST /api/posts: write a new post.
 @router.post("/posts", response_model=PostOut, status_code=status.HTTP_201_CREATED)
 def create_post(data: PostIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     post = Post(user=user, content=data.content)
@@ -79,6 +86,7 @@ def create_post(data: PostIn, user: User = Depends(current_user), db: Session = 
     return _post_out(post, user, 0)
 
 
+# GET /api/posts/{id}: one post with its visible comments.
 @router.get("/posts/{post_id}", response_model=PostDetailOut)
 def get_post(post_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     post = _visible_post(db, post_id)
@@ -89,6 +97,7 @@ def get_post(post_id: int, user: User = Depends(current_user), db: Session = Dep
     )
 
 
+# POST /api/posts/{id}/comments: add a comment.
 @router.post("/posts/{post_id}/comments", response_model=CommentOut, status_code=status.HTTP_201_CREATED)
 def add_comment(
     post_id: int, data: CommentIn, user: User = Depends(current_user), db: Session = Depends(get_db)
@@ -100,6 +109,7 @@ def add_comment(
     return _comment_out(comment, user)
 
 
+# POST /api/reports: report a harmful post or comment to the admin.
 @router.post("/reports", response_model=ReportOut, status_code=status.HTTP_201_CREATED)
 def report_content(data: ReportIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     if data.post_id is not None:

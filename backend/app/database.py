@@ -7,10 +7,12 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.config import settings
 
 
+# Parent class of all tables in models.py.
 class Base(DeclarativeBase):
     pass
 
 
+# Create the database connection (SQLite locally, PostgreSQL in production).
 def make_engine(url: str, **kwargs):
     is_sqlite = url.startswith("sqlite")
     if is_sqlite:
@@ -24,10 +26,12 @@ def make_engine(url: str, **kwargs):
     return eng
 
 
+# One engine for the app; SessionLocal opens a new session per request.
 engine = make_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
+# Dependency: give each request its own database session and always close it.
 def get_db() -> Iterator[Session]:
     db = SessionLocal()
     try:

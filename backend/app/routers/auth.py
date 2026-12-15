@@ -8,9 +8,11 @@ from app.models import User
 from app.schemas import LoginIn, RegisterIn, TokenOut, UserOut
 from app.security import create_access_token, get_current_user, verify_password
 
+# All endpoints here start with /api/auth.
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
+# POST /api/auth/register: create an account and log in straight away.
 @router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
 def register(data: RegisterIn, db: Session = Depends(get_db)):
     if not data.accepted_terms:
@@ -23,9 +25,11 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
     return TokenOut(access_token=create_access_token(user), user=UserOut.model_validate(user))
 
 
+# POST /api/auth/login: check email and password, return a token.
 @router.post("/login", response_model=TokenOut)
 def login(data: LoginIn, db: Session = Depends(get_db)):
     user = get_user_by_email(db, data.email)
+    # Same message for wrong email or wrong password, so attackers can't guess emails.
     if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     if not user.is_active:
@@ -33,6 +37,7 @@ def login(data: LoginIn, db: Session = Depends(get_db)):
     return TokenOut(access_token=create_access_token(user), user=UserOut.model_validate(user))
 
 
+# GET /api/auth/me: who is logged in (used when the page reloads).
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
     return user
