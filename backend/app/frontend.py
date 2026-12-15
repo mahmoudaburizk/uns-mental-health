@@ -20,6 +20,7 @@ def mount_frontend(app: FastAPI, dist: Path) -> bool:
     if (dist / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
+    # Catch-all route: return a real file if it exists, otherwise index.html.
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):
         if path == "api" or path.startswith("api/"):

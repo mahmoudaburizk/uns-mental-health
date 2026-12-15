@@ -10,9 +10,11 @@ from app.models import ChatSession, Message, RiskFlag, Role, User
 from app.schemas import MyFlagOut, ProfileUpdateIn, UserOut
 from app.security import get_current_user, require_role
 
+# All endpoints here start with /api/users.
 router = APIRouter(prefix="/api/users", tags=["account"])
 
 
+# PATCH /api/users/me: change display name or language.
 @router.patch("/me", response_model=UserOut)
 def update_me(data: ProfileUpdateIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if data.display_name is not None:
@@ -23,6 +25,7 @@ def update_me(data: ProfileUpdateIn, user: User = Depends(get_current_user), db:
     return user
 
 
+# DELETE /api/users/me: the user deletes their own account and all their data.
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 def delete_me(user: User = Depends(require_role(Role.USER)), db: Session = Depends(get_db)):
     """Permanently delete the account and everything linked to it (ORM cascades)."""
@@ -31,6 +34,7 @@ def delete_me(user: User = Depends(require_role(Role.USER)), db: Session = Depen
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# GET /api/users/me/flags: therapist replies to my high-risk messages (shown on the dashboard).
 @router.get("/me/flags", response_model=List[MyFlagOut])
 def my_flags(user: User = Depends(require_role(Role.USER)), db: Session = Depends(get_db)):
     rows = db.execute(

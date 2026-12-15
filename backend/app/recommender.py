@@ -13,6 +13,7 @@ def recommend(
 ) -> List[UserExercise]:
     """Pick up to `limit` active exercises for `emotion`, skipping ones this user got in
     the last 24 h, alternating CBT/DBT. Saves them as `recommended` user_exercises."""
+    # Exercises this user already got in the last 24 hours (to avoid repeats).
     since = datetime.now(timezone.utc) - timedelta(hours=24)
     recent_ids = set(
         db.scalars(
@@ -21,6 +22,7 @@ def recommend(
             )
         )
     )
+    # Active exercises for this emotion that were not given recently.
     candidates = [
         ex
         for ex in db.scalars(
@@ -40,6 +42,7 @@ def recommend(
             if group and len(picked) < limit:
                 picked.append(group.pop(0))
 
+    # Save each pick as a 'recommended' exercise for this user.
     created = []
     for ex in picked:
         ue = UserExercise(user_id=user.id, exercise_id=ex.id, message=message, exercise=ex)
