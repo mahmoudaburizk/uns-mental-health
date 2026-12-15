@@ -1,5 +1,6 @@
 """System prompt and output schema for the single Gemini call per chat message."""
 
+# Instructions sent to the AI with every message: what to detect and how to reply safely.
 SYSTEM_PROMPT = """You are Uns (أُنس), a warm, supportive wellbeing companion inside a mental-health support app. \
 You offer early emotional support only. You are not a therapist or doctor, and the person knows that.
 
@@ -29,6 +30,7 @@ do not write out exercise steps yourself."""
 
 LANGUAGE_NAMES = {"ar": "Arabic", "en": "English"}
 
+# The exact JSON shape the AI must return: emotion, risk_level and reply.
 ANALYSIS_SCHEMA = {
     "type": "object",
     "properties": {
@@ -44,10 +46,12 @@ ANALYSIS_SCHEMA = {
 }
 
 
+# Fill in the user's preferred language in the prompt.
 def system_prompt(preferred_language: str) -> str:
     return SYSTEM_PROMPT.format(preferred_language=LANGUAGE_NAMES.get(preferred_language, "Arabic"))
 
 
+# Fixed replies used when the AI is not available.
 FALLBACK_REPLIES = {
     "ar": "أنا هنا معك. أواجه مشكلة تقنية مؤقتة الآن ولا أستطيع الرد كما يجب. "
           "جرّب أحد التمارين المقترحة أو أرسل رسالتك مرة أخرى بعد قليل.",
@@ -55,6 +59,7 @@ FALLBACK_REPLIES = {
           "You could try one of the suggested exercises, or send your message again in a moment.",
 }
 
+# Message shown in the crisis banner (the hotline numbers are added by the chat router).
 CRISIS_NOTICE = {
     "ar": "إذا كنت في خطر أو تفكر في إيذاء نفسك، تواصل الآن مع خدمات الطوارئ أو خط المساندة النفسية، "
           "أو مع شخص تثق به. سيطّلع أحد المختصين في فريق أُنس على محادثتك.",

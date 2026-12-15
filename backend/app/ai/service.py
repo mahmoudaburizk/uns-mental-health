@@ -24,6 +24,7 @@ class LLMError(Exception):
     """The LLM could not produce a usable analysis."""
 
 
+# What the AI returns for every message: the three things the chat needs.
 @dataclass
 class AnalysisResult:
     emotion: Emotion
@@ -51,6 +52,7 @@ def build_messages(history: History, text: str) -> List[dict]:
 
 
 def parse_analysis(raw: str) -> AnalysisResult:
+    # Check the AI's JSON answer; anything missing or invalid raises LLMError.
     try:
         data = json.loads(raw)
         result = AnalysisResult(
@@ -65,6 +67,7 @@ def parse_analysis(raw: str) -> AnalysisResult:
     return result
 
 
+# Safe fixed reply used when the AI is down (Arabic by default).
 def fallback_reply(language: str) -> str:
     return FALLBACK_REPLIES.get(language, FALLBACK_REPLIES["ar"])
 
@@ -106,10 +109,12 @@ class AIService:
     def analyze(self, text: str, history: History, language: str) -> AnalysisResult:
         from google.genai import types
 
+        # Convert the conversation to Gemini's format ("assistant" is called "model").
         contents = [
             types.Content(role="model" if m["role"] == "assistant" else "user", parts=[types.Part(text=m["content"])])
             for m in build_messages(history, text)
         ]
+        # System prompt + force JSON output that matches ANALYSIS_SCHEMA.
         config = types.GenerateContentConfig(
             system_instruction=system_prompt(language),
             response_mime_type="application/json",
@@ -138,6 +143,7 @@ class AIService:
                 logger.error("Gemini error: %s: %s", type(exc).__name__, exc)
                 raise LLMError(f"gemini error: {type(exc).__name__}") from exc
 
+        # Check why Gemini stopped: only a normal finish (STOP) is accepted.
         candidate = (response.candidates or [None])[0]
         reason = getattr(getattr(candidate, "finish_reason", None), "name", None)
         if reason == "MAX_TOKENS":
@@ -150,10 +156,12 @@ class AIService:
         return parse_analysis(response.text)
 
 
+# The common interface: anything with analyze() works (real Gemini or a fake in tests).
 class Analyzer(Protocol):
     def analyze(self, text: str, history: History, language: str) -> AnalysisResult: ...
 
 
+# The one AI service: Google Gemini.
 def make_ai_service() -> Analyzer:
     return AIService()
 
@@ -163,10 +171,12 @@ def provider_ready() -> bool:
     return bool(settings.gemini_api_key)
 
 
+# Human-readable model name, used in evaluation reports.
 def provider_label() -> str:
     return f"{settings.gemini_model} (Gemini)"
 
 
+# One shared AI service for the whole app, created on first use.
 _service: Optional[Analyzer] = None
 
 

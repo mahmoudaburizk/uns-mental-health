@@ -7,10 +7,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
+# Every setting below can be overridden by an environment variable with the same name in capitals.
 class Settings(BaseSettings):
     # Paths are anchored to the backend folder, so the app works from any working directory.
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
+    # Local default: a SQLite file. In production DATABASE_URL points to PostgreSQL.
     database_url: str = "sqlite:///./uns.db"
 
     @field_validator("database_url")
@@ -24,6 +26,7 @@ class Settings(BaseSettings):
             if v.startswith(scheme):
                 return "postgresql+psycopg://" + v[len(scheme):]
         return v
+    # Login tokens: secret key, algorithm and how long a login lasts.
     jwt_secret: str = "dev-secret-change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_hours: int = 24
@@ -64,6 +67,7 @@ class Settings(BaseSettings):
     admin_password: str = ""
 
 
+# One settings object, imported everywhere as `settings`.
 settings = Settings()
 
 if settings.environment == "production" and settings.jwt_secret == "dev-secret-change-me":

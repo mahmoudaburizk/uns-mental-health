@@ -12,6 +12,7 @@ from app.security import (
     clear_auth_cookie, create_access_token, get_current_user, set_auth_cookie, verify_password,
 )
 
+# All endpoints here start with /api/auth.
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
@@ -22,6 +23,7 @@ def _session(response: Response, user: User) -> TokenOut:
     return TokenOut(access_token=token, user=UserOut.model_validate(user))
 
 
+# POST /api/auth/register: create an account and log in straight away.
 @router.post(
     "/register",
     response_model=TokenOut,
@@ -39,6 +41,7 @@ def register(data: RegisterIn, response: Response, db: Session = Depends(get_db)
     return _session(response, user)
 
 
+# POST /api/auth/login: check email and password, return a token.
 @router.post(
     "/login",
     response_model=TokenOut,
@@ -50,6 +53,7 @@ def login(data: LoginIn, request: Request, response: Response, db: Session = Dep
     limiter.hit(f"login-ip-email:{client_ip(request)}:{data.email.strip().lower()}",
                 settings.login_attempts_per_15min, 900)
     user = get_user_by_email(db, data.email)
+    # Same message for wrong email or wrong password, so attackers can't guess emails.
     if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     if not user.is_active:
@@ -62,6 +66,7 @@ def logout(response: Response):
     clear_auth_cookie(response)
 
 
+# GET /api/auth/me: who is logged in (used when the app starts).
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
     return user

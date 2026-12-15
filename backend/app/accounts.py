@@ -16,10 +16,12 @@ def generate_alias(db: Session) -> str:
             return alias
 
 
+# Emails are compared in lowercase without spaces.
 def normalize_email(email: str) -> str:
     return email.strip().lower()
 
 
+# Create an account with a hashed password and a random anonymous alias.
 def create_user(
     db: Session,
     email: str,
@@ -41,5 +43,6 @@ def create_user(
     return user
 
 
+# Find a user by email (or None).
 def get_user_by_email(db: Session, email: str):
     return db.scalar(select(User).where(User.email == normalize_email(email)))

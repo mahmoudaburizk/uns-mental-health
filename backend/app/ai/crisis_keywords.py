@@ -17,7 +17,9 @@ Matching is more tolerant than a plain substring search:
 import re
 from typing import List, Optional, Sequence, Tuple
 
+# Arabic diacritics (tashkeel) and tatweel to remove before matching.
 _AR_DIACRITICS = re.compile(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]")  # tashkeel + tatweel
+# Unify letters that people write in different ways (e.g. أ/إ/آ -> ا, ة -> ه, ى -> ي).
 _AR_NORMALIZE = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ؤ": "و", "ئ": "ي", "ى": "ي", "ة": "ه"})
 _NOT_WORD = re.compile(r"[^\w]+")
 _REPEATS = re.compile(r"(.)\1+")
@@ -25,6 +27,7 @@ _LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t
 _LATIN = re.compile(r"[a-z]")
 
 
+# Clean the text so different spellings of the same phrase still match.
 def normalize(text: str) -> str:
     text = _AR_DIACRITICS.sub("", text.lower())
     text = text.translate(_AR_NORMALIZE).replace("’", "").replace("'", "")

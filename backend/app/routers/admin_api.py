@@ -14,10 +14,12 @@ from app.security import require_role
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 
+# Count rows in a table, optionally with a condition.
 def _count(db: Session, model, *where) -> int:
     return db.scalar(select(func.count()).select_from(model).where(*where)) or 0
 
 
+# GET /api/admin/stats: numbers for the admin home page (admins only).
 @router.get("/stats", response_model=AdminStatsOut)
 def stats(_: User = Depends(require_role(Role.ADMIN)), db: Session = Depends(get_db)):
     by_role = {r.value: 0 for r in Role}

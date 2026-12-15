@@ -20,9 +20,11 @@ from app.schemas import (
 )
 from app.security import get_current_user, require_role
 
+# All endpoints here start with /api.
 router = APIRouter(prefix="/api", tags=["wellness"])
 current_user = require_role(Role.USER)
 
+# Removes the '1.' or '2)' at the start of each exercise step.
 _STEP_NUMBER = re.compile(r"^\s*\d+[.)]\s*")
 
 
@@ -37,6 +39,7 @@ def _is_ar(user: User) -> bool:
     return user.language.value == "ar"
 
 
+# Short view of an exercise, with the title in the user's language.
 def summary(ex: Exercise, user: User) -> ExerciseSummaryOut:
     return ExerciseSummaryOut(
         id=ex.id,
@@ -57,6 +60,7 @@ def _user_exercise_out(ue: UserExercise, user: User) -> UserExerciseOut:
     )
 
 
+# Load an exercise or answer 404 if it is missing or turned off by the admin.
 def _active_exercise(db: Session, exercise_id: int) -> Exercise:
     ex = db.get(Exercise, exercise_id)
     if ex is None or not ex.is_active:
@@ -66,6 +70,7 @@ def _active_exercise(db: Session, exercise_id: int) -> Exercise:
 
 # ---------- exercises ----------
 
+# GET /api/exercises: the exercise library, optionally filtered by emotion.
 @router.get("/exercises", response_model=List[ExerciseSummaryOut])
 def list_exercises(
     emotion: Optional[Emotion] = None,
@@ -78,6 +83,7 @@ def list_exercises(
     return [summary(ex, user) for ex in db.scalars(q)]
 
 
+# GET /api/exercises/{id}: one exercise with its steps as a list.
 @router.get("/exercises/{exercise_id}", response_model=ExerciseDetailOut)
 def get_exercise(exercise_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     ex = _active_exercise(db, exercise_id)
@@ -86,6 +92,7 @@ def get_exercise(exercise_id: int, user: User = Depends(get_current_user), db: S
     return ExerciseDetailOut(**summary(ex, user).model_dump(), steps=steps)
 
 
+# GET /api/me/exercises: exercises recommended to me (optionally by status).
 @router.get("/me/exercises", response_model=List[UserExerciseOut])
 def my_exercises(
     status_filter: Optional[ExerciseStatus] = Query(default=None, alias="status"),
@@ -98,6 +105,7 @@ def my_exercises(
     return [_user_exercise_out(ue, user) for ue in db.scalars(q)]
 
 
+# POST .../complete: mark a recommended exercise as done.
 @router.post("/me/exercises/{user_exercise_id}/complete", response_model=UserExerciseOut)
 def complete_exercise(
     user_exercise_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)
@@ -112,6 +120,7 @@ def complete_exercise(
     return _user_exercise_out(ue, user)
 
 
+# POST /api/me/exercises: log an exercise done from the library.
 @router.post("/me/exercises", response_model=UserExerciseOut, status_code=status.HTTP_201_CREATED)
 def log_exercise_done(data: ExerciseDoneIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Record an exercise the user did from the library (not from a chat recommendation)."""
@@ -128,6 +137,7 @@ def log_exercise_done(data: ExerciseDoneIn, user: User = Depends(current_user), 
 
 # ---------- mood ----------
 
+# PUT /api/mood/today: save today's mood (updates it if already logged today).
 @router.put("/mood/today", response_model=MoodOut)
 def set_today_mood(data: MoodIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     day = today()
@@ -143,6 +153,7 @@ def set_today_mood(data: MoodIn, user: User = Depends(current_user), db: Session
     return entry
 
 
+# GET /api/mood: mood history for the last N days (for the chart).
 @router.get("/mood", response_model=List[MoodOut])
 def mood_history(
     days: int = Query(default=30, ge=1, le=365),
@@ -159,6 +170,7 @@ def mood_history(
 
 # ---------- progress ----------
 
+# How many days in a row the user has logged their mood.
 def _streak(logged: set, day: date) -> int:
     if day not in logged:            # not logged yet today: streak can still continue from yesterday
         day -= timedelta(days=1)
@@ -169,6 +181,7 @@ def _streak(logged: set, day: date) -> int:
     return n
 
 
+# GET /api/progress: numbers for the progress page.
 @router.get("/progress", response_model=ProgressOut)
 def progress(
     days: int = Query(default=30, ge=1, le=365),
@@ -179,11 +192,13 @@ def progress(
     start_day = day - timedelta(days=days - 1)
     since = datetime.now(timezone.utc) - timedelta(days=days)
 
+    # Mood entries in the period, and all days ever logged (for the streak).
     moods = db.scalars(
         select(MoodEntry).where(MoodEntry.user_id == user.id, MoodEntry.entry_date >= start_day)
     ).all()
     all_mood_days = set(db.scalars(select(MoodEntry.entry_date).where(MoodEntry.user_id == user.id)))
 
+    # How many of my messages had each emotion in the period.
     emotion_rows = db.execute(
         select(Message.emotion, func.count())
         .join(ChatSession, Message.session_id == ChatSession.id)
@@ -198,6 +213,7 @@ def progress(
     emotion_counts = {e.value: 0 for e in Emotion}
     emotion_counts.update({emotion.value: count for emotion, count in emotion_rows})
 
+    # Exercises recommended in the period and how many were completed.
     exercises = db.scalars(
         select(UserExercise).where(UserExercise.user_id == user.id, UserExercise.recommended_at >= since)
     ).all()
