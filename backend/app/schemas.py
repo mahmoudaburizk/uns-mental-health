@@ -256,7 +256,7 @@ class FlagSummaryOut(BaseModel):
 
 
 class FlagQueueOut(BaseModel):
-    """Polled by the therapist screens: drives the badge, page title and browser notification."""
+    """Polled by the therapist screens: drives the badge, screen title and notification."""
     open_count: int
     overdue_count: int
     oldest_open_at: Optional[datetime] = None

@@ -1,6 +1,6 @@
 // Thin fetch wrapper for the Uns API. Turns errors into ApiError.
 // The login token lives in an httpOnly cookie set by the server: page scripts never see it,
-// so an injected script (XSS) cannot steal it. The browser sends it with every /api request.
+// so an injected script (XSS) cannot steal it. The app sends it with every /api request.
 
 export class ApiError extends Error {
   constructor(status, detail) {

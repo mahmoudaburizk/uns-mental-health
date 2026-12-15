@@ -43,7 +43,7 @@ def _get_flag(db: Session, flag_id: int) -> RiskFlag:
 
 @router.get("/queue", response_model=FlagQueueOut)
 def queue(_: User = Depends(current_therapist), db: Session = Depends(get_db)):
-    """Open cases at a glance. The web app polls this every 30 s to alert the therapist."""
+    """Open cases at a glance. The app polls this every 30 s to alert the therapist."""
     is_open = RiskFlag.status == FlagStatus.OPEN
     count, oldest, newest = db.execute(
         select(func.count(RiskFlag.id), func.min(RiskFlag.created_at), func.max(RiskFlag.id)).where(is_open)

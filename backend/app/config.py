@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-secret-change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_hours: int = 24
-    # The browser keeps the token in an httpOnly cookie (JavaScript cannot read it).
+    # The app keeps the token in an httpOnly cookie (JavaScript cannot read it).
     auth_cookie_name: str = "uns_token"
 
     # Rate limits (per client IP, or per user for the chat). RATE_LIMIT_ENABLED=false turns them off.

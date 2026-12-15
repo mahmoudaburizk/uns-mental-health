@@ -231,7 +231,7 @@
     "overdue_n": "{{count}} case(s) waiting longer than {{minutes}} minutes.",
     "alerts_on": "Turn on alerts",
     "alerts_enabled": "Alerts are on: you'll get a notification when a new case arrives while this page is open.",
-    "alerts_blocked": "Notifications are blocked in this browser. The badge and page title still show new cases.",
+    "alerts_blocked": "Notifications are blocked on this device. The badge and page title still show new cases.",
     "new_case": "New risk case",
     "new_case_d": "A user may need help. Open Uns to review."
   },

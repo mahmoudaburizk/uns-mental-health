@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def _session(response: Response, user: User) -> TokenOut:
     token = create_access_token(user)
     set_auth_cookie(response, token)
-    # The token is also in the body for API clients; the web app ignores it and relies on the cookie.
+    # The token is also in the body for API clients; the mobile app ignores it and relies on the cookie.
     return TokenOut(access_token=token, user=UserOut.model_validate(user))
 
 

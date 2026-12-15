@@ -1,5 +1,5 @@
 // Therapist alerts: polls the open-case queue every 30 s while a therapist page is open.
-// Shows the count in the page title and, if the therapist allowed it, a browser notification
+// Shows the count in the page title and, if the therapist allowed it, a notification
 // for each new case. This needs no push server, so it only works while Uns is open in a tab.
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -50,7 +50,7 @@ function notifyNewCase(t) {
   try {
     new Notification(t("therapist.new_case"), { body: t("therapist.new_case_d"), tag: "uns-new-case" });
   } catch {
-    /* some mobile browsers only allow notifications from a service worker */
+    /* some Android WebViews only allow notifications from a service worker */
   }
 }
 

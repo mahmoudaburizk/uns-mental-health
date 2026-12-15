@@ -9,10 +9,10 @@ from app.config import settings
 from app.frontend import mount_frontend
 from app.routers import admin_api, auth, chat, community, therapist, users, wellness
 
-# Create the web application (the whole backend starts here).
+# Create the backend application (the whole backend starts here).
 app = FastAPI(title="Uns API", version="0.1.0")
 
-# CORS: only our own frontend (FRONTEND_ORIGIN) may call the API from a browser.
+# CORS: only our own app screens (FRONTEND_ORIGIN) may call the API.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
@@ -34,6 +34,6 @@ def health():
     return {"status": "ok"}
 
 
-# Serve the React website from the same server, so the whole system is one container.
+# Serve the app screens (React build) from the same server, so the backend is one container.
 # Must be last: its catch-all route answers every path not matched above.
 mount_frontend(app, Path(settings.frontend_dist))

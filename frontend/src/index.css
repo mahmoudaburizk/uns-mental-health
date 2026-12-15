@@ -14,7 +14,7 @@
 
 html, body, #root { height: 100%; }
 body { @apply bg-stone-50 text-stone-800 antialiased; }
-/* Keep content clear of the phone's status bar and gesture bar (Android app / installed PWA). */
+/* Keep content clear of the phone's status bar and gesture bar (Android app). */
 body {
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);

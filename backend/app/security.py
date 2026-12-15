@@ -41,9 +41,9 @@ def create_access_token(user: User) -> str:
 
 
 def set_auth_cookie(response: Response, token: str) -> None:
-    """Give the browser the token as an httpOnly cookie, so page scripts (and XSS) cannot read it.
+    """Give the app the token as an httpOnly cookie, so page scripts (and XSS) cannot read it.
 
-    SameSite=Strict: the browser never sends it with a request started by another site (CSRF).
+    SameSite=Strict: the app never sends it with a request started by another site (CSRF).
     """
     response.set_cookie(
         settings.auth_cookie_name,
@@ -66,7 +66,7 @@ def get_current_user(
     creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
-    """Token from the Authorization header (API clients, tests) or the httpOnly cookie (browser)."""
+    """Token from the Authorization header (API clients, tests) or the httpOnly cookie (the app)."""
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Not authenticated",
