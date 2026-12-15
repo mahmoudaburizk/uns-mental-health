@@ -9,20 +9,20 @@ It is consistent with the approved SRS and diagrams: FastAPI + SQLAdmin + React 
 
 ### 4.1.1 System Architecture
 
-The system is built as one monolith with a single backend and a single database. The frontend is a separate static build because React needs one. There are no extra services.
+The system is built as one monolith with a single backend and a single database. The mobile app is a separate build (React packaged for Android with Capacitor). There are no extra services.
 
 ```mermaid
 flowchart LR
-    subgraph Client["Browser (mobile / desktop)"]
-        FE["React SPA<br/>Tailwind + react-i18next (AR/EN, RTL)"]
+    subgraph Client["Android mobile app"]
+        FE["Uns app (React + Capacitor)<br/>Tailwind + react-i18next (AR/EN, RTL)"]
     end
     subgraph Server["Single server"]
         API["FastAPI app<br/>routers: auth, chat, wellness,<br/>community, therapist"]
         ADM["SQLAdmin panel /admin"]
-        AI["AIService<br/>keyword check + LLM call"]
+        AI["AIService<br/>keyword check + Gemini call"]
     end
     DB[("PostgreSQL")]
-    LLM["LLM API (external)"]
+    LLM["Google Gemini API (external)"]
 
     FE -- "HTTPS / JSON + JWT" --> API
     API --> AI
@@ -55,7 +55,7 @@ uns/
 │   │   ├── admin.py             # SQLAdmin views + admin-only login backend
 │   │   ├── frontend.py          # serves the built React app at "/"
 │   │   ├── ai/
-│   │   │   ├── service.py       # analyze(): keyword check + LLM call (Claude or Gemini) + fallback
+│   │   │   ├── service.py       # analyze(): keyword check + Gemini call + fallback
 │   │   │   ├── prompts.py       # system prompt (bilingual, JSON output contract), crisis notice
 │   │   │   └── crisis_keywords.py  # Arabic + English crisis phrases
 │   │   └── routers/
@@ -208,7 +208,7 @@ def send_message(session, content, user, db):
 ```
 
 The backend validates the JSON with a Pydantic model. If parsing fails, it uses the fallback reply.
-**Privacy:** the LLM receives only the message text and recent context, never the email, name or ID. Note for the Gemini free tier: Google may use the content of free-tier requests to improve its products, so a real deployment should use a paid tier (or Claude), where API data is not used for training.
+**Privacy:** the LLM receives only the message text and recent context, never the email, name or ID. Note for the Gemini free tier: Google may use the content of free-tier requests to improve its products, so a real deployment should use the paid Gemini tier, where API data is not used for training.
 The model name and API key are set in `.env`, so you can change provider without changing code.
 
 ### 4.1.6 Exercise Recommendation Rule
@@ -222,7 +222,7 @@ There is no ML here, just a simple rule:
 The `neutral` and `joy` emotions map to general wellbeing exercises such as gratitude journaling and mindful breathing.
 
 ### 4.1.7 Security and Roles
-- Passwords are hashed with **bcrypt** and must have at least 8 characters with a letter and a number. A **JWT** access token lasts 24 hours. The browser receives it as an `HttpOnly`, `SameSite=Strict` cookie (scripts cannot read it, other sites cannot use it); API clients may send it as `Authorization: Bearer`.
+- Passwords are hashed with **bcrypt** and must have at least 8 characters with a letter and a number. A **JWT** access token lasts 24 hours. The app receives it as an `HttpOnly`, `SameSite=Strict` cookie (scripts cannot read it, other sites cannot use it); API clients may send it as `Authorization: Bearer`.
 - Login, registration and chat messages are **rate limited** (HTTP 429), see 5.10.1.
 - A `require_role("user" | "therapist" | "admin")` dependency protects each router.
 - Ownership checks: a user can only access their own sessions, mood entries and user exercises.
@@ -246,13 +246,13 @@ The `neutral` and `joy` emotions map to general wellbeing exercises such as grat
 |---|---|
 | OS (dev) | macOS (development); Linux container (deployment) |
 | Python | 3.9+ supported; 3.12 in the Docker image, with the exact tested versions in `requirements.lock` |
-| Backend libs | fastapi, uvicorn, sqlalchemy 2, alembic, psycopg 3, pydantic-settings, bcrypt, PyJWT, sqladmin, anthropic / google-genai (LLM call) |
-| LLM provider | Chosen in `.env` (`LLM_PROVIDER`): Google Gemini (`gemini-3.5-flash-lite`, free tier from Google AI Studio) or Anthropic Claude (`claude-opus-5-5`). Both return the same JSON contract (4.1.5), so the chat code does not change |
+| Backend libs | fastapi, uvicorn, sqlalchemy 2, alembic, psycopg 3, pydantic-settings, bcrypt, PyJWT, sqladmin, google-genai (Gemini call) |
+| LLM | Google Gemini (`gemini-3.5-flash-lite`, free tier from Google AI Studio), returning the JSON contract of 4.1.5 |
 | Node.js | 22 (used to build the frontend in the Dockerfile) |
 | Frontend libs | React 19, react-router-dom 7, Tailwind CSS 4, i18next + react-i18next, Recharts 3, Vite 8 |
 | Database | PostgreSQL 16 in deployment; SQLite for local development and the default test run |
 | Testing | pytest, FastAPI TestClient |
-| Hosting | One Docker container (FastAPI API + SQLAdmin + the built React app on one port) plus PostgreSQL, with `docker compose` or a platform such as Render or Railway (5.8) |
+| Hosting | One Docker container (FastAPI API + SQLAdmin + the app screens on one port) plus PostgreSQL, with `docker compose` or a platform such as Render or Railway (5.8) |
 
 **`backend/.env.example`** (copy it to `backend/.env` and fill in the values)
 ```
@@ -260,11 +260,8 @@ DATABASE_URL=sqlite:///./uns.db        # or postgresql+psycopg://uns:<password>@
 JWT_SECRET=change-me-to-a-long-random-value
 ENVIRONMENT=development
 FRONTEND_ORIGIN=http://localhost:5173
-LLM_PROVIDER=gemini                    # or anthropic
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.5-flash-lite
-ANTHROPIC_API_KEY=
-LLM_MODEL=claude-opus-5-5
 CRISIS_HOTLINES=
 ADMIN_EMAIL=
 ADMIN_PASSWORD=
@@ -299,7 +296,7 @@ The project does not train a model. It uses two small datasets prepared by the d
 
 | Screen | Route | Role | Key elements | Screenshot |
 |---|---|---|---|---|
-| Landing | `/` | Guest | About Uns, disclaimer, language switch, Login/Register | `01-landing` |
+| Welcome | `/` | Guest | About Uns, disclaimer, language switch, Login/Register | `01-landing` |
 | Register / Login | `/register`, `/login` | Guest | Form, consent checkbox, language choice | `02-register`, `03-login` |
 | Dashboard | `/dashboard` | User | Today's mood prompt, quick links, last session, therapist replies | `04-dashboard` |
 | Chat | `/chat/:sessionId?` | User | Session list, message bubbles, emotion tag, exercise cards, **crisis banner**, fixed disclaimer | `05-chat` |
@@ -311,9 +308,8 @@ The project does not train a model. It uses two small datasets prepared by the d
 | Therapist cases | `/therapist`, `/therapist/flags/:id` | Therapist | Open cases list, session transcript (alias only), reply box, status | `13-therapist-cases`, `14-therapist-case-detail` |
 | Admin home | `/admin-home` | Admin | Statistics and a link to the admin panel | `15-admin-home` |
 | Admin panel | `/admin` (SQLAdmin) | Admin | Users, exercises, reports (hide or dismiss), risk flags | `admin/18`–`21` |
-| Mobile | all user screens at 390 px | User | Menu button, chat, dashboard | `16-mobile-dashboard`, `17-mobile-chat` |
 
-Every screen exists in Arabic (RTL) and English (LTR). The screenshots are in `docs/screenshots/ar/` and `docs/screenshots/en/` (17 each) and `docs/screenshots/admin/` (4). They use the demo data from `python -m seed.demo` and are regenerated with `npm run screenshots`.
+Every screen exists in Arabic (RTL) and English (LTR). The screenshots are in `docs/screenshots/ar/` and `docs/screenshots/en/` (15 each, taken at phone size, 390 × 844) and `docs/screenshots/admin/` (4). They use the demo data from `python -m seed.demo` and are regenerated with `npm run screenshots`.
 
 Figure 4.1: Chat screen in Arabic, showing the emotion tag on each user message.
 
@@ -327,9 +323,9 @@ Figure 4.3: Community feed in Arabic, with aliases only.
 
 ![Community (Arabic)](screenshots/ar/10-community.png)
 
-Figure 4.4: Mobile dashboard in Arabic (390 px).
+Figure 4.4: Dashboard in Arabic.
 
-![Mobile dashboard (Arabic)](screenshots/ar/16-mobile-dashboard.png)
+![Dashboard (Arabic)](screenshots/ar/04-dashboard.png)
 
 ### 4.2.4 Application
 

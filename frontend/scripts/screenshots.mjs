@@ -1,10 +1,10 @@
-// Report screenshots (4.2.4): every screen, in Arabic and English, saved to docs/screenshots/.
+// Report screenshots (4.2.4): every app screen at phone size, in Arabic and English, saved to docs/screenshots/.
 //
 //   cd backend && .venv/bin/python -m seed.demo     # once: realistic demo data
 //   cd frontend && npm run build && npm run screenshots
 //
 // Needs the backend running and serving the built app (default http://localhost:8000; set BASE to change).
-// Uses the Chrome installed on this machine (no browser download). Accounts and passwords are read
+// Uses the Chrome installed on this machine (or CHROME_PATH). Accounts and passwords are read
 // from backend/.env: DEMO_USER_*, TEST_THERAPIST_*, ADMIN_*.
 import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,8 +14,7 @@ import { chromium } from "playwright-core";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = join(ROOT, "docs", "screenshots");
 const BASE = process.env.BASE || "http://localhost:8000";
-const DESKTOP = { width: 1280, height: 800 };
-const MOBILE = { width: 390, height: 844 };
+const PHONE = { width: 390, height: 844 };   // a typical Android / iPhone screen
 
 const env = Object.fromEntries(
   readFileSync(join(ROOT, "backend", ".env"), "utf8").split("\n")
@@ -35,11 +34,13 @@ async function api(path, { token, body, method } = {}) {
 }
 const login = async (email, password) => (await api("/api/auth/login", { body: { email, password } })).access_token;
 
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(process.env.CHROME_PATH
+  ? { executablePath: process.env.CHROME_PATH, headless: true }
+  : { channel: "chrome", headless: true });
 let count = 0;
 
-async function shoot(lang, token, name, path, { viewport = DESKTOP, full = true, before } = {}) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: lang === "ar" ? "ar-EG" : "en-US" });
+async function shoot(lang, token, name, path, { viewport = PHONE, full = false, before } = {}) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 3, locale: lang === "ar" ? "ar-EG" : "en-US" });
   await ctx.addInitScript((l) => localStorage.setItem("uns_lang", l), lang);
   // The app keeps the login in an httpOnly cookie (path /api), so hand the browser that cookie.
   if (token) await ctx.addCookies([{ name: "uns_token", value: token, domain: new URL(BASE).hostname, path: "/api" }]);
@@ -74,10 +75,10 @@ for (const lang of ["ar", "en"]) {
   console.log(`${lang}:`);
   await Promise.all(accounts.map((t) => setLanguage(t, lang)));
   await shoot(lang, null, "01-landing", "/");
-  await shoot(lang, null, "02-register", "/register", { full: false });
-  await shoot(lang, null, "03-login", "/login", { full: false });
+  await shoot(lang, null, "02-register", "/register");
+  await shoot(lang, null, "03-login", "/login");
   await shoot(lang, user, "04-dashboard", "/dashboard");
-  await shoot(lang, user, "05-chat", `/chat/${examSession.id}`, { full: false });
+  await shoot(lang, user, "05-chat", `/chat/${examSession.id}`);
   await shoot(lang, user, "06-exercises", "/exercises");
   await shoot(lang, user, "07-exercise-detail", `/exercises/${exercise.id}`);
   await shoot(lang, user, "08-mood", "/mood");
@@ -88,14 +89,12 @@ for (const lang of ["ar", "en"]) {
   await shoot(lang, doc, "13-therapist-cases", "/therapist");
   if (openFlag) await shoot(lang, doc, "14-therapist-case-detail", `/therapist/flags/${openFlag.id}`);
   await shoot(lang, admin, "15-admin-home", "/admin-home");
-  await shoot(lang, user, "16-mobile-dashboard", "/dashboard", { viewport: MOBILE, full: false });
-  await shoot(lang, user, "17-mobile-chat", `/chat/${examSession.id}`, { viewport: MOBILE, full: false });
 }
 
 await Promise.all(accounts.map((t, i) => setLanguage(t, original[i])));
 
 // SQLAdmin panel (English only).
-const ctx = await browser.newContext({ viewport: DESKTOP, deviceScaleFactor: 2 });
+const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 3 });
 const page = await ctx.newPage();
 await page.goto(`${BASE}/admin/login`);
 await page.fill('input[name="username"]', need("ADMIN_EMAIL"));

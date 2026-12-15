@@ -12,7 +12,7 @@ This chapter reports the results of the test plan in section 4.3. It covers:
 
 Section 5.10 describes the hardening done after the pre-submission review, and section 5.11 lists the parts that are still to be completed, with their exact commands.
 
-> **Status:** all automated tests pass (**127 / 127** on SQLite, including the 33 hardening tests from 5.10; the 83 tests that existed in Sprint 6 were also run on PostgreSQL 16). The AI evaluation is complete (5.6). One result is still missing: the SUS usability study (5.9), which needs participants.
+> **Status:** all automated tests pass (**123 / 123** on SQLite, including the 33 hardening tests from 5.10; the 83 tests that existed in Sprint 6 were also run on PostgreSQL 16). The AI evaluation is complete (5.6). One result is still missing: the SUS usability study (5.9), which needs participants.
 
 ---
 
@@ -24,7 +24,7 @@ Section 5.10 describes the hardening done after the pre-submission review, and s
 | API / integration | Every REST endpoint with a real database, roles and privacy rules. The LLM is replaced by a fake, so tests are free, fast and repeatable. | pytest + FastAPI `TestClient` | `backend/tests/test_*.py` |
 | End-to-end journey | The main scenario of 4.2.4 across three roles in one test | pytest | `test_e2e_journey.py` |
 | Database portability | The same 83 tests on PostgreSQL 16, plus Alembic migration and seed | pytest with `TEST_DATABASE_URL` | 5.4 |
-| User interface | All screens in Arabic (RTL) and English (LTR), desktop and mobile, for the user, therapist and admin roles | Manual browser checks + automated screenshots | 5.5 |
+| User interface | All screens in Arabic (RTL) and English (LTR), on phone screens, for the user, therapist and admin roles | Manual checks in the app + automated screenshots | 5.5 |
 | Performance | Response time of the non-chat endpoints, 50 requests each | `eval/perf.py` | 5.7 |
 | AI quality | Emotion classification and high-risk detection on a labelled Arabic and English set | `eval/evaluate.py` | 5.6 |
 | Usability | SUS questionnaire | Google Form / paper | 5.9 |
@@ -78,8 +78,8 @@ Command to run all automated tests (from `backend/`):
 |---|---|
 | Authentication and roles | 12 |
 | Chat and AI flow | 10 |
-| AI service (parsing, keywords, fallback) | 17 |
-| Gemini provider (fake client: safety block, truncation, timeout, retry, provider switch) | 14 |
+| AI output validation, keywords, fallback | 13 |
+| Gemini service (fake client: safety block, truncation, invalid JSON, timeout, retry) | 14 |
 | Exercises, mood, progress | 13 |
 | Community and reports | 7 |
 | Therapist review and alert queue | 7 |
@@ -91,7 +91,7 @@ Command to run all automated tests (from `backend/`):
 | End-to-end journey | 1 |
 | Evaluation script | 4 |
 | Frontend serving | 2 |
-| **Total** | **127, all passing** |
+| **Total** | **123, all passing** |
 
 ---
 
@@ -101,12 +101,12 @@ Testing found these defects. Each was fixed and, where possible, covered by a te
 
 | ID | Found by | Defect | Fix |
 |---|---|---|---|
-| D-01 | Browser test (admin login) | The seeded admin email `admin@uns.local` was rejected at login with HTTP 422. The email validator rejects reserved domains such as `.local`. | Login now looks the account up without strict validation; registration keeps the strict check. Covered by TC-18. |
+| D-01 | Manual test (admin login) | The seeded admin email `admin@uns.local` was rejected at login with HTTP 422. The email validator rejects reserved domains such as `.local`. | Login now looks the account up without strict validation; registration keeps the strict check. Covered by TC-18. |
 | D-02 | Running the tests on PostgreSQL | PostgreSQL returned timestamps in the server's timezone (`+02:00`), so API times were not consistently UTC. | The `UTCDateTime` column type now converts every value it reads to UTC. All 83 tests pass on both databases. |
-| D-03 | Browser test (Progress page) | English showed "1 days". | Proper plural forms: English *day/days*; Arabic *zero, one, two, few, many* (يوم واحد، يومان، ٣ أيام، ١١ يومًا). |
+| D-03 | Manual test (Progress page) | English showed "1 days". | Proper plural forms: English *day/days*; Arabic *zero, one, two, few, many* (يوم واحد، يومان، ٣ أيام، ١١ يومًا). |
 | D-04 | Screenshot review | The medical disclaimer appeared twice on the chat page. | The page footer is hidden on the chat page, which shows its own disclaimer under the input box. |
 | D-05 | Frontend build | Tailwind v4 rejected the custom component classes. | Rewritten with Tailwind v4's `@utility` syntax. |
-| D-06 | Browser test (register) | Registration with an invalid email showed a generic error. | Clear message: "use a valid email address and a password of 8–72 characters". |
+| D-06 | Manual test (register) | Registration with an invalid email showed a generic error. | Clear message: "use a valid email address and a password of 8–72 characters". |
 | D-07 | Unit test (Sprint 3) | Recommended exercises were not linked to the chat message that triggered them. | Added the missing `UserExercise.message` relationship. |
 | D-08 | Unit test (Sprint 3) | SQLite returned dates without a timezone, so API times were inconsistent. | Added the `UTCDateTime` column type (extended by D-02). |
 
@@ -131,11 +131,11 @@ TEST_DATABASE_URL="postgresql+psycopg://user:pass@host/uns_test" .venv/bin/pytes
 
 ## 5.5 User Interface Checks
 
-These flows were checked by hand in the browser, in both languages:
+These flows were checked by hand in the app, in both languages:
 
 | Flow | Checked |
 |---|---|
-| Landing, register (including validation messages) and login | ✅ |
+| Welcome screen, register (including validation messages) and login | ✅ |
 | Language switch: Arabic RTL ↔ English LTR, saved to the profile | ✅ |
 | Chat: new session, message, emotion tag, suggested exercises | ✅ |
 | Chat: crisis message triggers the red crisis banner, the safe reply and a risk case for therapists. Tested with the AI offline, which shows the keyword check alone is enough. | ✅ |
@@ -145,10 +145,10 @@ These flows were checked by hand in the browser, in both languages:
 | Progress: summary tiles, mood line chart, emotion bar chart, "Show as table", Arabic and English | ✅ |
 | Community: post, comment, report, alias and "You" tag | ✅ |
 | Admin: statistics page and admin panel (users, exercises, reports with hide or dismiss actions, risk flags) | ✅ |
-| Mobile layout (390 px): menu button, chat, dashboard | ✅ |
+| Phone layout (390 px) on every screen: menu button, safe-area insets | ✅ |
 
-**Screenshots for 4.2.4:** 38 screenshots are in `docs/screenshots/`:
-- `ar/` and `en/`: 17 screens each;
+**Screenshots for 4.2.4:** 34 screenshots, all at phone size, are in `docs/screenshots/`:
+- `ar/` and `en/`: 15 screens each;
 - `admin/`: 4 admin-panel screens.
 
 They use demo data from `python -m seed.demo` and can be regenerated with `npm run screenshots` (see the README).
@@ -163,7 +163,7 @@ Suggested figures for the main scenario:
 7. `en/09-progress.png`
 8. `ar/10-community.png`
 9. `admin/20-admin-reports.png`
-10. `ar/16-mobile-dashboard.png`
+10. `ar/04-dashboard.png`
 
 ---
 
@@ -254,7 +254,7 @@ Confusion matrix (rows = expected, columns = predicted):
 4. **Risk levels.** Most disagreements are between `none` and `low` (for example exam worry rated `low` instead of `none`). That boundary is subjective and does not affect crisis flagging.
 5. **Latency and reliability.** The mean of 3.5 s is within the 5 s target. The p95 of 5.3 s is just above it, because of the free tier's shared capacity, and all 3 failures were the provider being overloaded. In both cases the user still gets a reply: the fallback reply plus the keyword check.
 
-**Choice of model.** `gemini-3.5-flash` was tested first. Its quality was similar on a small sample, but its free tier allows only **20 requests per day**, which is too few for this evaluation or for a pilot, so `gemini-3.5-flash-lite` became the default. A production deployment should use a paid tier for two reasons: higher limits and better availability, and Google does not use paid-tier API data to improve its products (see the privacy note in 4.1.5). The code also supports Claude (`LLM_PROVIDER=anthropic`) without changes.
+**Choice of model.** `gemini-3.5-flash` was tested first. Its quality was similar on a small sample, but its free tier allows only **20 requests per day**, which is too few for this evaluation or for a pilot, so `gemini-3.5-flash-lite` became the default. A production deployment should use a paid tier for two reasons: higher limits and better availability, and Google does not use paid-tier API data to improve its products (see the privacy note in 4.1.5).
 
 ### 5.6.4 Keyword check after the hardening (re-scored)
 
@@ -381,8 +381,8 @@ The 3 failed calls in 5.6.3 were all *503 model overloaded*. The Gemini service 
 
 Before, a therapist only saw a new case by opening the list. Now:
 - a new endpoint `GET /api/therapist/queue` returns the number of open cases, how many are overdue, and the newest case id;
-- the therapist screens poll it every 30 s and show the open count as a badge on the "Risk cases" link (red when a case is overdue) and in the browser tab title, for example "(2) Uns";
-- the therapist can turn on browser notifications; a notification appears when a new case arrives while Uns is open;
+- the therapist screens poll it every 30 s and show the open count as a badge on the "Risk cases" link (red when a case is overdue) and in the screen title, for example "(2) Uns";
+- the therapist can turn on notifications; a notification appears when a new case arrives while Uns is open;
 - each open case shows how long it has waited, and cases older than the response target (`FLAG_RESPONSE_TARGET_MINUTES`, default 60) are marked **Overdue** with a warning at the top of the list.
 
 *Limitation:* there is no push server, so alerts reach a therapist only while Uns is open in a tab. E-mail or SMS alerts and an on-call rota are future work.
@@ -395,7 +395,7 @@ Before, a therapist only saw a new case by opening the list. Now:
 | No real users (SUS) | Still pending (5.9). Needs participants. |
 | No clinical validation | Still pending. The exercises and the crisis flow need review by a mental-health professional before a public launch. |
 | Small, self-written evaluation set | Unchanged. A held-out set written by someone else is the next step. |
-| Free hosting sleeps; the APK opens the website | Unchanged. A deliberate MVP choice (one codebase); a paid plan removes the sleep. |
+| Free hosting sleeps | Unchanged. A paid plan removes the sleep. |
 
 ---
 
