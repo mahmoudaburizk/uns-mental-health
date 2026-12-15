@@ -2,7 +2,7 @@
 
 Usage (from backend/):
     .venv/bin/python -m eval.evaluate --keywords-only     # free: local crisis check only
-    .venv/bin/python -m eval.evaluate                     # full: one LLM call per row (LLM_PROVIDER)
+    .venv/bin/python -m eval.evaluate                     # full: one Gemini call per row
     .venv/bin/python -m eval.evaluate --limit 10 --yes    # quick paid smoke run, no prompt
     .venv/bin/python -m eval.evaluate --delay 13          # free Gemini tier (~5 requests/minute)
     .venv/bin/python -m eval.evaluate --rescore           # free: new keyword check + the LLM answers
@@ -213,7 +213,7 @@ def main(argv=None) -> int:
     use_llm = not args.keywords_only
     if use_llm:
         if not provider_ready():
-            key = "GEMINI_API_KEY" if settings.llm_provider == "gemini" else "ANTHROPIC_API_KEY"
+            key = "GEMINI_API_KEY"
             print(f"{key} is not set in backend/.env. Add it, or use --keywords-only.")
             return 2
         print(f"This makes {len(rows)} API calls to {provider_label()} (one per row, ~1-2k tokens each).")

@@ -47,23 +47,13 @@ class Settings(BaseSettings):
     # Used to decide what "today" means for daily mood check-ins.
     app_timezone: str = "Africa/Cairo"
 
-    # Which LLM answers the chat: "anthropic" (Claude) or "gemini" (Google).
-    llm_provider: str = "anthropic"
-
-    # Gemini: key from Google AI Studio (aistudio.google.com). GEMINI_VERTEX=true only for a Vertex AI key.
+    # AI chat (Google Gemini): key from Google AI Studio (aistudio.google.com). GEMINI_VERTEX=true only for a Vertex AI key.
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_thinking_budget: int = 1024   # small reasoning budget: keeps replies around 3-4 s
     gemini_vertex: bool = False
-
-    # Claude (Sprint 2). If ANTHROPIC_API_KEY is empty the SDK falls back to its
-    # usual credential lookup (environment variables / `ant auth login` profile).
-    anthropic_api_key: str = ""
-    llm_model: str = "claude-opus-5-5"
-    llm_effort: str = "low"          # low | medium | high - low keeps chat replies fast
     llm_timeout_seconds: float = 20.0
     llm_retries: int = 1             # extra attempts after a temporary error (5xx, timeout, 429)
-    llm_fallbacks: bool = True       # server-side refusal fallback
 
     # Comma-separated crisis lines shown with the crisis notice, e.g. "Hotline name: number".
     # Verify current numbers before launch.

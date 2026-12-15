@@ -1,10 +1,10 @@
-"""GeminiService with a fake google-genai client (no network, no cost)."""
+"""AIService (Google Gemini) with a fake google-genai client (no network, no cost)."""
 from types import SimpleNamespace
 
 import pytest
 
 from app.ai import service as ai_service
-from app.ai.service import GeminiService, LLMError
+from app.ai.service import AIService, LLMError
 from app.config import settings
 from app.models import Emotion, RiskLevel
 
@@ -25,7 +25,7 @@ class FakeModels:
 
 
 def svc(models):
-    return GeminiService(SimpleNamespace(models=models))
+    return AIService(SimpleNamespace(models=models))
 
 
 def test_gemini_parses_json_and_maps_roles():
@@ -40,7 +40,7 @@ def test_gemini_parses_json_and_maps_roles():
 @pytest.mark.parametrize("models", [
     FakeModels(reason="SAFETY"),                 # blocked crisis content -> fallback (keyword check still runs)
     FakeModels(reason="MAX_TOKENS"),
-    FakeModels(text="not json"),
+    FakeModels(text="not json"),                 # TC-09: invalid output
     FakeModels(text=""),
     FakeModels(error=TimeoutError("slow")),
 ])
@@ -52,7 +52,7 @@ def test_gemini_failures_raise_llmerror(models):
 def test_missing_key_raises_llmerror(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "")
     with pytest.raises(LLMError):
-        GeminiService().analyze("x", [], "en")
+        AIService().analyze("x", [], "en")
 
 
 @pytest.mark.parametrize("key,vertex", [("AQ.fake", False), ("AIzaFake", False), ("AQ.fake", True)])
@@ -62,15 +62,12 @@ def test_ai_studio_by_default_vertex_only_when_set(monkeypatch, key, vertex):
     monkeypatch.setattr(genai, "Client", lambda **kw: seen.update(kw) or SimpleNamespace())
     monkeypatch.setattr(settings, "gemini_api_key", key)
     monkeypatch.setattr(settings, "gemini_vertex", vertex)
-    GeminiService().client
+    AIService().client
     assert seen["vertexai"] is vertex and seen["api_key"] == key
 
 
-def test_provider_switch(monkeypatch):
-    monkeypatch.setattr(settings, "llm_provider", "gemini")
-    assert isinstance(ai_service.make_ai_service(), GeminiService)
-    monkeypatch.setattr(settings, "llm_provider", "anthropic")
-    assert isinstance(ai_service.make_ai_service(), ai_service.AIService)
+def test_make_ai_service_returns_gemini_service():
+    assert isinstance(ai_service.make_ai_service(), AIService)
 
 
 class FakeServerError(Exception):

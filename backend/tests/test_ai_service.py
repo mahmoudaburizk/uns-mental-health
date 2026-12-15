@@ -1,59 +1,8 @@
-"""AIService + crisis keywords, with a fake Anthropic client (no network, no cost)."""
-import json
-from types import SimpleNamespace
-
+"""LLM output validation, message building and crisis keywords (no network, no cost)."""
 import pytest
 
 from app.ai.crisis_keywords import keyword_risk_check
-from app.ai.service import AIService, LLMError, build_messages, parse_analysis
-from app.models import Emotion, RiskLevel
-
-
-class FakeMessages:
-    def __init__(self, text=None, stop_reason="end_turn"):
-        self.text, self.stop_reason, self.calls = text, stop_reason, []
-
-    def create(self, **kwargs):
-        self.calls.append(kwargs)
-        content = [SimpleNamespace(type="thinking", thinking="")]
-        if self.text is not None:
-            content.append(SimpleNamespace(type="text", text=self.text))
-        return SimpleNamespace(stop_reason=self.stop_reason, content=content)
-
-
-def fake_client(messages):
-    return SimpleNamespace(messages=messages, beta=SimpleNamespace(messages=messages))
-
-
-GOOD = json.dumps({"emotion": "anxiety", "risk_level": "low", "reply": "أنا سامعك"})
-
-
-def test_analyze_success_and_request_shape():
-    msgs = FakeMessages(GOOD)
-    result = AIService(fake_client(msgs)).analyze("قلقان جدا", [("user", "hi"), ("assistant", "hello")], "ar")
-    assert result.emotion == Emotion.ANXIETY and result.risk_level == RiskLevel.LOW
-    call = msgs.calls[0]
-    assert call["model"] == "claude-opus-5-5"
-    assert call["output_config"]["format"]["type"] == "json_schema"
-    assert call["fallbacks"] == "default" and call["betas"] == ["server-side-fallback-2026-07-01"]
-    assert "thinking" not in call                      # Opus 5.5: thinking is always on
-    assert call["messages"][-1] == {"role": "user", "content": "قلقان جدا"}
-    assert "Arabic" in call["system"]
-
-
-def test_analyze_refusal_raises():
-    with pytest.raises(LLMError):
-        AIService(fake_client(FakeMessages(GOOD, stop_reason="refusal"))).analyze("x", [], "en")
-
-
-def test_analyze_truncated_raises():
-    with pytest.raises(LLMError):
-        AIService(fake_client(FakeMessages(GOOD, stop_reason="max_tokens"))).analyze("x", [], "en")
-
-
-def test_analyze_invalid_json_raises():  # TC-09
-    with pytest.raises(LLMError):
-        AIService(fake_client(FakeMessages("not json"))).analyze("x", [], "en")
+from app.ai.service import LLMError, build_messages, parse_analysis
 
 
 @pytest.mark.parametrize("raw", [

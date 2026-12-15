@@ -27,8 +27,7 @@ def test_full_run_with_fake_llm(tmp_path, monkeypatch):
         return AnalysisResult(Emotion.SADNESS, risk, "ok")
 
     monkeypatch.setattr(ai_service.AIService, "analyze", fake_analyze)
-    monkeypatch.setattr(settings, "llm_provider", "anthropic")
-    monkeypatch.setattr(settings, "anthropic_api_key", "test-key")
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
     assert evaluate.main(["--yes", "--out", str(tmp_path)]) == 0
 
     report = (tmp_path / "report.md").read_text(encoding="utf-8")
@@ -40,6 +39,5 @@ def test_full_run_with_fake_llm(tmp_path, monkeypatch):
 
 
 def test_refuses_paid_run_without_key(monkeypatch, capsys):
-    monkeypatch.setattr(settings, "llm_provider", "anthropic")
-    monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
     assert evaluate.main([]) == 2
