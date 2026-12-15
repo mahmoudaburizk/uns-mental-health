@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useFlagQueue } from "./useFlagQueue";
 
 const LINKS = {
   user: ["dashboard", "chat", "exercises", "mood", "progress", "community", "account"],
@@ -41,6 +42,13 @@ export default function Layout() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const links = LINKS[user?.role] || [];
+  const queue = useFlagQueue(user?.role === "therapist");
+  const badge = (k) =>
+    k === "therapist" && queue?.open_count ? (
+      <span className={`ms-2 rounded-full px-2 py-0.5 text-xs font-bold text-white ${queue.overdue_count ? "bg-red-600" : "bg-amber-500"}`}>
+        {queue.open_count}
+      </span>
+    ) : null;
 
   const linkClass = ({ isActive }) =>
     `rounded-lg px-3 py-2 text-sm font-semibold transition ${
@@ -54,7 +62,7 @@ export default function Layout() {
           <Link to="/"><Logo /></Link>
           <nav className="hidden flex-1 items-center gap-1 lg:flex">
             {links.map((k) => (
-              <NavLink key={k} to={PATHS[k] || `/${k}`} className={linkClass}>{t(`nav.${k}`)}</NavLink>
+              <NavLink key={k} to={PATHS[k] || `/${k}`} className={linkClass}>{t(`nav.${k}`)}{badge(k)}</NavLink>
             ))}
           </nav>
           <div className="ms-auto flex items-center gap-2">
@@ -64,13 +72,14 @@ export default function Layout() {
             </button>
             <button className="btn-ghost lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open}>
               ☰ <span className="sr-only">{t("nav.menu")}</span>
+              {queue?.open_count ? <span className="ms-1 inline-block h-2.5 w-2.5 rounded-full bg-red-600" aria-hidden="true" /> : null}
             </button>
           </div>
         </div>
         {open && (
           <nav className="flex flex-col gap-1 border-t border-stone-200 px-4 py-3 lg:hidden" onClick={() => setOpen(false)}>
             {links.map((k) => (
-              <NavLink key={k} to={PATHS[k] || `/${k}`} className={linkClass}>{t(`nav.${k}`)}</NavLink>
+              <NavLink key={k} to={PATHS[k] || `/${k}`} className={linkClass}>{t(`nav.${k}`)}{badge(k)}</NavLink>
             ))}
             <button className="rounded-lg px-3 py-2 text-start text-sm font-semibold text-red-700 hover:bg-red-50"
               onClick={() => { logout(); navigate("/"); }}>

@@ -16,8 +16,8 @@ uvicorn app.main:app --reload
 - Tests: `python -m pytest -q`
 - New migration after editing `app/models.py`: `alembic revision --autogenerate -m "message"` then `alembic upgrade head`
 
-## Claude (AI chat)
+## Gemini (AI chat)
 
-Set `ANTHROPIC_API_KEY` in `.env` (create a key at https://platform.claude.com). Model defaults to `claude-opus-5-5`
-(`LLM_MODEL`), effort `low` (`LLM_EFFORT`). Without a key the chat still works: users get a fallback reply and the
+Set `GEMINI_API_KEY` in `.env` (create a free key at https://aistudio.google.com). Model defaults to
+`gemini-3.5-flash-lite` (`GEMINI_MODEL`). Without a key the chat still works: users get a fallback reply and the
 local crisis-keyword check still raises risk flags. Add verified hotline numbers to `CRISIS_HOTLINES`.

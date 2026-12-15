@@ -33,4 +33,11 @@ export const formatDate = (iso, opts = { dateStyle: "medium" }) =>
 export const formatDateTime = (iso) =>
   new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
+/** "25 min" / "3 hr" for how long something has been waiting. */
+export function formatWaiting(minutes) {
+  const [value, unit] = minutes < 60 ? [Math.max(1, Math.round(minutes)), "minute"]
+    : minutes < 48 * 60 ? [Math.floor(minutes / 60), "hour"] : [Math.floor(minutes / 1440), "day"];
+  return new Intl.NumberFormat(locale(), { style: "unit", unit, unitDisplay: "short" }).format(value);
+}
+
 export default i18n;

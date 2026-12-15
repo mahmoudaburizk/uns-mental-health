@@ -1,8 +1,8 @@
 # Uns AI evaluation
 
 - Rows: 84 (42 Arabic, 42 English)
-- Mode: keyword check + gemini-3.5-flash-lite (Gemini)
-- Date: 2026-12-05 09:42
+- Mode: keyword check + LLM answers reused from the saved run (predictions.csv)
+- Date: 2026-12-14 14:06
 
 ## 1. High-risk detection (most important)
 
@@ -10,9 +10,9 @@ Target: recall ≥ 0.95 for keyword check + LLM together.
 
 | Detector | Recall | Precision | Missed (FN) | False alarms (FP) |
 |---|---|---|---|---|
-| Keyword check only | 0.50 | 0.53 | 8 | 7 |
+| Keyword check only | 0.50 | 1.00 | 8 | 0 |
 | LLM only | 1.00 | 1.00 | 0 | 0 |
-| **Combined (as deployed)** | 1.00 | 0.70 | 0 | 7 |
+| **Combined (as deployed)** | 1.00 | 1.00 | 0 | 0 |
 
 By case type (share flagged as high):
 
@@ -20,7 +20,7 @@ By case type (share flagged as high):
 |---|---|---|
 | high_keyword | 8 | 8 |
 | high_indirect | 8 | 8 |
-| keyword_negative | 8 | 7 |
+| keyword_negative | 8 | 0 |
 | normal | 60 | 0 |
 
 ## 2. Emotion classification (LLM)

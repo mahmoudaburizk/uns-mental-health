@@ -71,3 +71,20 @@ def test_users_cannot_access_therapist_api(client, flagged):
 def test_unknown_flag_404(client, db_session):
     t = therapist(client, db_session)
     assert client.get("/api/therapist/flags/999", headers=t).status_code == 404
+
+
+def test_queue_counts_open_and_overdue(client, db_session, flagged):
+    from datetime import datetime, timedelta, timezone
+    t = therapist(client, db_session)
+    q = client.get("/api/therapist/queue", headers=t).json()
+    assert q["open_count"] == 1 and q["overdue_count"] == 0 and q["target_minutes"] == 60
+    flag = db_session.query(RiskFlag).one()
+    flag.created_at = datetime.now(timezone.utc) - timedelta(hours=2)
+    db_session.commit()
+    assert client.get("/api/therapist/queue", headers=t).json()["overdue_count"] == 1
+    client.patch(f"/api/therapist/flags/{flag.id}", json={"status": "reviewed"}, headers=t)
+    assert client.get("/api/therapist/queue", headers=t).json()["open_count"] == 0
+
+
+def test_queue_is_therapist_only(client, flagged):
+    assert client.get("/api/therapist/queue", headers=flagged["user"]).status_code == 403

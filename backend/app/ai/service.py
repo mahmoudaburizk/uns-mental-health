@@ -1,8 +1,6 @@
-"""One LLM call per chat message -> emotion, risk level and reply.
+"""One Google Gemini call per chat message -> emotion, risk level and reply.
 
-Two interchangeable providers with the same interface, chosen by LLM_PROVIDER:
-- "anthropic": AIService (Claude, the design in the report)
-- "gemini":    GeminiService (Google Gemini, AI Studio or Vertex AI express-mode key)
+AIService wraps the google-genai SDK (key from Google AI Studio, or a Vertex AI express-mode key).
 
 Design (report 4.1.4/4.1.5):
 - The local keyword check runs separately (crisis_keywords.py); the chat router combines both.
@@ -12,10 +10,9 @@ Design (report 4.1.4/4.1.5):
 """
 import json
 import logging
+import time
 from dataclasses import dataclass
 from typing import List, Optional, Protocol, Sequence, Tuple
-
-import anthropic
 
 from app.ai.prompts import ANALYSIS_SCHEMA, FALLBACK_REPLIES, system_prompt
 from app.config import settings
@@ -23,13 +20,11 @@ from app.models import Emotion, RiskLevel
 
 logger = logging.getLogger("uns.ai")
 
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
-
-
 class LLMError(Exception):
     """The LLM could not produce a usable analysis."""
 
 
+# What the AI returns for every message: the three things the chat needs.
 @dataclass
 class AnalysisResult:
     emotion: Emotion
@@ -57,6 +52,7 @@ def build_messages(history: History, text: str) -> List[dict]:
 
 
 def parse_analysis(raw: str) -> AnalysisResult:
+    # Check the AI's JSON answer; anything missing or invalid raises LLMError.
     try:
         data = json.loads(raw)
         result = AnalysisResult(
@@ -71,66 +67,23 @@ def parse_analysis(raw: str) -> AnalysisResult:
     return result
 
 
+# Safe fixed reply used when the AI is down (Arabic by default).
 def fallback_reply(language: str) -> str:
     return FALLBACK_REPLIES.get(language, FALLBACK_REPLIES["ar"])
 
 
+def _is_transient(exc: Exception) -> bool:
+    """Worth one quick retry: server errors (5xx) and rate limits (429). Not timeouts (already slow)."""
+    code = getattr(exc, "code", None)
+    return isinstance(code, int) and (code >= 500 or code == 429)
+
+
+RETRY_DELAY_SECONDS = 0.5
+RETRY_ONLY_IF_FASTER_THAN = 6.0   # never retry after a slow failure: the user is already waiting
+
+
 class AIService:
-    def __init__(self, client: Optional[anthropic.Anthropic] = None):
-        self._client = client
-
-    @property
-    def client(self) -> anthropic.Anthropic:
-        if self._client is None:
-            kwargs = {"timeout": settings.llm_timeout_seconds, "max_retries": 1}
-            if settings.anthropic_api_key:
-                kwargs["api_key"] = settings.anthropic_api_key
-            self._client = anthropic.Anthropic(**kwargs)
-        return self._client
-
-    def analyze(self, text: str, history: History, language: str) -> AnalysisResult:
-        params = dict(
-            model=settings.llm_model,
-            max_tokens=4000,
-            system=system_prompt(language),
-            messages=build_messages(history, text),
-            output_config={
-                "effort": settings.llm_effort,
-                "format": {"type": "json_schema", "schema": ANALYSIS_SCHEMA},
-            },
-        )
-        try:
-            if settings.llm_fallbacks:
-                response = self.client.beta.messages.create(
-                    betas=[FALLBACK_BETA], fallbacks="default", **params
-                )
-            else:
-                response = self.client.messages.create(**params)
-        except anthropic.RateLimitError as exc:
-            logger.warning("Claude rate limited: %s", exc)
-            raise LLMError("rate limited") from exc
-        except anthropic.APIStatusError as exc:
-            logger.error("Claude API error %s: %s", exc.status_code, exc.message)
-            raise LLMError(f"api error {exc.status_code}") from exc
-        except anthropic.APIConnectionError as exc:      # includes timeouts
-            logger.error("Claude connection error: %s", exc)
-            raise LLMError("connection error") from exc
-        except (anthropic.AnthropicError, TypeError) as exc:  # e.g. no credentials configured
-            logger.error("Claude client error: %s", exc)
-            raise LLMError("client error") from exc
-
-        if response.stop_reason == "refusal":
-            raise LLMError("refusal")
-        if response.stop_reason == "max_tokens":
-            raise LLMError("output truncated")
-        text_block = next((b.text for b in response.content if b.type == "text"), None)
-        if text_block is None:
-            raise LLMError("no text block")
-        return parse_analysis(text_block)
-
-
-class GeminiService:
-    """Same contract as AIService, backed by Google Gemini (google-genai SDK).
+    """Sends the message to Google Gemini (google-genai SDK) and validates the JSON answer.
 
     The key comes from Google AI Studio (old keys start with "AIza", newer ones with "AQ.").
     Set GEMINI_VERTEX=true only for a Vertex AI express-mode key.
@@ -144,7 +97,7 @@ class GeminiService:
         if self._client is None:
             if not settings.gemini_api_key:
                 raise LLMError("GEMINI_API_KEY is not set")
-            from google import genai            # imported lazily: only needed for this provider
+            from google import genai            # imported lazily: tests use a fake client
             from google.genai import types
             self._client = genai.Client(
                 api_key=settings.gemini_api_key,
@@ -156,10 +109,12 @@ class GeminiService:
     def analyze(self, text: str, history: History, language: str) -> AnalysisResult:
         from google.genai import types
 
+        # Convert the conversation to Gemini's format ("assistant" is called "model").
         contents = [
             types.Content(role="model" if m["role"] == "assistant" else "user", parts=[types.Part(text=m["content"])])
             for m in build_messages(history, text)
         ]
+        # System prompt + force JSON output that matches ANALYSIS_SCHEMA.
         config = types.GenerateContentConfig(
             system_instruction=system_prompt(language),
             response_mime_type="application/json",
@@ -167,16 +122,28 @@ class GeminiService:
             max_output_tokens=4000,
             thinking_config=types.ThinkingConfig(thinking_budget=settings.gemini_thinking_budget),
         )
-        try:
-            response = self.client.models.generate_content(
-                model=settings.gemini_model, contents=contents, config=config
-            )
-        except LLMError:
-            raise
-        except Exception as exc:                  # API, network, timeout, auth: all mean "use the fallback"
-            logger.error("Gemini error: %s: %s", type(exc).__name__, exc)
-            raise LLMError(f"gemini error: {type(exc).__name__}") from exc
+        start = time.monotonic()
+        attempt = 0
+        while True:
+            try:
+                response = self.client.models.generate_content(
+                    model=settings.gemini_model, contents=contents, config=config
+                )
+                break
+            except LLMError:
+                raise
+            except Exception as exc:              # API, network, timeout, auth: all mean "use the fallback"
+                elapsed = time.monotonic() - start
+                if (_is_transient(exc) and attempt < settings.llm_retries
+                        and elapsed < RETRY_ONLY_IF_FASTER_THAN):
+                    attempt += 1
+                    logger.warning("Gemini %s after %.1fs, retry %d", type(exc).__name__, elapsed, attempt)
+                    time.sleep(RETRY_DELAY_SECONDS)
+                    continue
+                logger.error("Gemini error: %s: %s", type(exc).__name__, exc)
+                raise LLMError(f"gemini error: {type(exc).__name__}") from exc
 
+        # Check why Gemini stopped: only a normal finish (STOP) is accepted.
         candidate = (response.candidates or [None])[0]
         reason = getattr(getattr(candidate, "finish_reason", None), "name", None)
         if reason == "MAX_TOKENS":
@@ -189,25 +156,27 @@ class GeminiService:
         return parse_analysis(response.text)
 
 
+# The common interface: anything with analyze() works (real Gemini or a fake in tests).
 class Analyzer(Protocol):
     def analyze(self, text: str, history: History, language: str) -> AnalysisResult: ...
 
 
+# The one AI service: Google Gemini.
 def make_ai_service() -> Analyzer:
-    return GeminiService() if settings.llm_provider == "gemini" else AIService()
+    return AIService()
 
 
 def provider_ready() -> bool:
-    """True if the configured provider has an API key (used by the evaluation script)."""
-    return bool(settings.gemini_api_key if settings.llm_provider == "gemini" else settings.anthropic_api_key)
+    """True if a Gemini API key is configured (used by the evaluation script)."""
+    return bool(settings.gemini_api_key)
 
 
+# Human-readable model name, used in evaluation reports.
 def provider_label() -> str:
-    if settings.llm_provider == "gemini":
-        return f"{settings.gemini_model} (Gemini)"
-    return f"{settings.llm_model} (Claude, effort {settings.llm_effort})"
+    return f"{settings.gemini_model} (Gemini)"
 
 
+# One shared AI service for the whole app, created on first use.
 _service: Optional[Analyzer] = None
 
 

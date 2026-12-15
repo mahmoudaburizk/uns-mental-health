@@ -2,9 +2,11 @@
 
 Usage (from backend/):
     .venv/bin/python -m eval.evaluate --keywords-only     # free: local crisis check only
-    .venv/bin/python -m eval.evaluate                     # full: one LLM call per row (LLM_PROVIDER)
+    .venv/bin/python -m eval.evaluate                     # full: one Gemini call per row
     .venv/bin/python -m eval.evaluate --limit 10 --yes    # quick paid smoke run, no prompt
     .venv/bin/python -m eval.evaluate --delay 13          # free Gemini tier (~5 requests/minute)
+    .venv/bin/python -m eval.evaluate --rescore           # free: new keyword check + the LLM answers
+                                                          # already saved in results/predictions.csv
 
 Writes eval/results/report.md and eval/results/predictions.csv.
 Each row is sent alone (no history), exactly as the chat sends a first message.
@@ -113,11 +115,22 @@ def fmt(x: float) -> str:
     return f"{x:.2f}"
 
 
-def build_report(recs: List[dict], use_llm: bool) -> str:
+def rescore(path: Path) -> List[dict]:
+    """Re-run only the keyword check on a saved run; the LLM columns are kept as they were."""
+    with open(path, newline="", encoding="utf-8") as f:
+        recs = list(csv.DictReader(f))
+    for rec in recs:
+        rec["kw_high"] = keyword_risk_check(rec["text"])
+        rec["final_high"] = rec["kw_high"] or rec["llm_risk"] == "high"
+    return recs
+
+
+def build_report(recs: List[dict], use_llm: bool, llm_label: Optional[str] = None) -> str:
+    mode = f"keyword check + {llm_label or provider_label()}" if use_llm else "keyword check only (no LLM calls)"
     lines = ["# Uns AI evaluation", "",
              f"- Rows: {len(recs)} ({sum(r['language'] == 'ar' for r in recs)} Arabic, "
              f"{sum(r['language'] == 'en' for r in recs)} English)",
-             f"- Mode: {'keyword check + ' + provider_label() if use_llm else 'keyword check only (no LLM calls)'}",
+             f"- Mode: {mode}",
              f"- Date: {time.strftime('%Y-%m-%d %H:%M')}", ""]
 
     gold_high = [r["risk_level"] == "high" for r in recs]
@@ -180,13 +193,27 @@ def main(argv=None) -> int:
     ap.add_argument("--keywords-only", action="store_true", help="no LLM calls (free)")
     ap.add_argument("--yes", action="store_true", help="do not ask before making paid API calls")
     ap.add_argument("--delay", type=float, default=0.0, help="seconds to wait between LLM calls (rate limits)")
+    ap.add_argument("--rescore", action="store_true",
+                    help="no LLM calls: new keyword check + the LLM answers saved in OUT/predictions.csv")
     args = ap.parse_args(argv)
+
+    if args.rescore:
+        recs = rescore(args.out / "predictions.csv")
+        label = "LLM answers reused from the saved run (" + (args.out / "predictions.csv").name + ")"
+        report = build_report(recs, use_llm=True, llm_label=label)
+        with open(args.out / "predictions.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(recs[0].keys()))
+            w.writeheader()
+            w.writerows(recs)
+        (args.out / "report.md").write_text(report, encoding="utf-8")
+        print(report)
+        return 0
 
     rows = load_rows(args.data, args.limit)
     use_llm = not args.keywords_only
     if use_llm:
         if not provider_ready():
-            key = "GEMINI_API_KEY" if settings.llm_provider == "gemini" else "ANTHROPIC_API_KEY"
+            key = "GEMINI_API_KEY"
             print(f"{key} is not set in backend/.env. Add it, or use --keywords-only.")
             return 2
         print(f"This makes {len(rows)} API calls to {provider_label()} (one per row, ~1-2k tokens each).")

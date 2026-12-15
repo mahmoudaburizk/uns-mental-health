@@ -30,6 +30,9 @@ class RegisterIn(BaseModel):
     def password_bytes(cls, v: str) -> str:
         if len(v.encode("utf-8")) > 72:
             raise ValueError("password is too long")
+        # At least one letter and one digit: rejects the most common weak choices (12345678, password).
+        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
+            raise ValueError("password needs at least one letter and one number")
         return v
 
 
@@ -250,6 +253,15 @@ class FlagSummaryOut(BaseModel):
     therapist_id: Optional[int] = None
     created_at: datetime
     reviewed_at: Optional[datetime] = None
+
+
+class FlagQueueOut(BaseModel):
+    """Polled by the therapist screens: drives the badge, screen title and notification."""
+    open_count: int
+    overdue_count: int
+    oldest_open_at: Optional[datetime] = None
+    newest_open_id: Optional[int] = None
+    target_minutes: int
 
 
 class FlagDetailOut(FlagSummaryOut):

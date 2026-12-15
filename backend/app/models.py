@@ -24,6 +24,7 @@ from sqlalchemy.types import TypeDecorator
 from app.database import Base
 
 
+# Current time in UTC, used as the default for every created_at column.
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -56,22 +57,26 @@ class UTCDateTime(TypeDecorator):
 
 # ---------- Enumerations ----------
 
+# The three account types.
 class Role(str, enum.Enum):
     USER = "user"
     THERAPIST = "therapist"
     ADMIN = "admin"
 
 
+# Interface and reply language.
 class Language(str, enum.Enum):
     AR = "ar"
     EN = "en"
 
 
+# Who wrote a chat message.
 class Sender(str, enum.Enum):
     USER = "user"
     BOT = "bot"
 
 
+# The six emotions the AI can detect in a message.
 class Emotion(str, enum.Enum):
     SADNESS = "sadness"
     ANXIETY = "anxiety"
@@ -81,33 +86,39 @@ class Emotion(str, enum.Enum):
     NEUTRAL = "neutral"
 
 
+# Risk level of a message; HIGH opens a case for a therapist.
 class RiskLevel(str, enum.Enum):
     NONE = "none"
     LOW = "low"
     HIGH = "high"
 
 
+# What raised a risk flag: the AI or the keyword check.
 class FlagSource(str, enum.Enum):
     LLM = "llm"
     KEYWORD = "keyword"
 
 
+# Life cycle of a therapist case.
 class FlagStatus(str, enum.Enum):
     OPEN = "open"
     REVIEWED = "reviewed"
     CLOSED = "closed"
 
 
+# Therapy approach of an exercise.
 class Approach(str, enum.Enum):
     CBT = "CBT"
     DBT = "DBT"
 
 
+# Whether a recommended exercise was done.
 class ExerciseStatus(str, enum.Enum):
     RECOMMENDED = "recommended"
     COMPLETED = "completed"
 
 
+# Status of a community report for the admin.
 class ReportStatus(str, enum.Enum):
     PENDING = "pending"
     RESOLVED = "resolved"
@@ -126,6 +137,7 @@ def str_enum(enum_cls):
 
 # ---------- Tables ----------
 
+# An account (user, therapist or admin).
 class User(Base):
     __tablename__ = "users"
 
@@ -133,12 +145,13 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     display_name: Mapped[str] = mapped_column(String(100))
-    anon_alias: Mapped[str] = mapped_column(String(40), unique=True)
+    anon_alias: Mapped[str] = mapped_column(String(40), unique=True)   # e.g. Anonymous-48213
     role: Mapped[Role] = mapped_column(str_enum(Role), default=Role.USER)
     language: Mapped[Language] = mapped_column(str_enum(Language), default=Language.AR)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
+    # cascade="all, delete-orphan": deleting a user deletes all their data too.
     sessions: Mapped[List["ChatSession"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
@@ -163,6 +176,7 @@ class User(Base):
         return f"{self.display_name} <{self.email}>"
 
 
+# One conversation with the AI.
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
 
@@ -177,6 +191,7 @@ class ChatSession(Base):
     )
 
 
+# One chat message, from the user or the bot. User messages store emotion and risk.
 class Message(Base):
     __tablename__ = "messages"
 
@@ -196,12 +211,13 @@ class Message(Base):
     )
 
 
+# A case for a therapist, opened when a message is high risk.
 class RiskFlag(Base):
     __tablename__ = "risk_flags"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     message_id: Mapped[int] = mapped_column(
-        ForeignKey("messages.id", ondelete="CASCADE"), unique=True
+        ForeignKey("messages.id", ondelete="CASCADE"), unique=True    # at most one flag per message
     )
     therapist_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True
@@ -218,6 +234,7 @@ class RiskFlag(Base):
     therapist: Mapped[Optional["User"]] = relationship(back_populates="reviewed_flags")
 
 
+# A CBT/DBT exercise, with title and steps in both languages.
 class Exercise(Base):
     __tablename__ = "exercises"
 
@@ -235,6 +252,7 @@ class Exercise(Base):
         return self.title_en
 
 
+# An exercise recommended to a user (and whether they completed it).
 class UserExercise(Base):
     __tablename__ = "user_exercises"
 
@@ -255,10 +273,11 @@ class UserExercise(Base):
     message: Mapped[Optional["Message"]] = relationship()
 
 
+# A daily mood score from 1 to 5.
 class MoodEntry(Base):
     __tablename__ = "mood_entries"
     __table_args__ = (
-        UniqueConstraint("user_id", "entry_date", name="uq_mood_user_day"),
+        UniqueConstraint("user_id", "entry_date", name="uq_mood_user_day"),   # one entry per user per day
         CheckConstraint("score BETWEEN 1 AND 5", name="ck_mood_score"),
     )
 
@@ -271,13 +290,14 @@ class MoodEntry(Base):
     user: Mapped["User"] = relationship(back_populates="mood_entries")
 
 
+# A community post (shown under the user's anonymous alias).
 class Post(Base):
     __tablename__ = "posts"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     content: Mapped[str] = mapped_column(Text)
-    is_hidden: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_hidden: Mapped[bool] = mapped_column(Boolean, default=False)   # hidden by the admin
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
     user: Mapped["User"] = relationship(back_populates="posts")
@@ -289,6 +309,7 @@ class Post(Base):
     )
 
 
+# A comment on a community post.
 class Comment(Base):
     __tablename__ = "comments"
 
@@ -306,6 +327,7 @@ class Comment(Base):
     )
 
 
+# A report of a harmful post or comment, for the admin to review.
 class Report(Base):
     __tablename__ = "reports"
     __table_args__ = (

@@ -32,6 +32,7 @@ def _db():
     return _session_factory()
 
 
+# Login for the admin panel: only active accounts with the admin role get in.
 class AdminAuth(AuthenticationBackend):
     async def login(self, request: Request) -> bool:
         form = await request.form()
@@ -59,14 +60,17 @@ class AdminAuth(AuthenticationBackend):
             return bool(user and user.is_active and user.role == Role.ADMIN)
 
 
+# IDs of the rows the admin selected in the list.
 def _pks(request: Request) -> List[int]:
     return [int(pk) for pk in request.query_params.get("pks", "").split(",") if pk.strip()]
 
 
+# Go back to the page the admin came from.
 def _back(request: Request) -> RedirectResponse:
     return RedirectResponse(request.headers.get("referer") or "/admin", status_code=302)
 
 
+# Users page: manage accounts and roles.
 class UserAdmin(ModelView, model=User):
     name_plural = "Users"
     icon = "fa-solid fa-user"
@@ -80,6 +84,7 @@ class UserAdmin(ModelView, model=User):
                     User.language, User.is_active]
     form_args = {"password_hash": {"label": "Password (type a new one to change it)"}}
 
+    # Before saving a user: hash a newly typed password and give new users an alias.
     async def on_model_change(self, data: dict, model: User, is_created: bool, request: Request) -> None:
         if data.get("email"):
             data["email"] = normalize_email(data["email"])
@@ -97,6 +102,7 @@ class UserAdmin(ModelView, model=User):
                 model.anon_alias = generate_alias(db)
 
 
+# Exercises page: add or edit exercises in both languages.
 class ExerciseAdmin(ModelView, model=Exercise):
     name_plural = "Exercises"
     icon = "fa-solid fa-person-walking"
@@ -106,6 +112,7 @@ class ExerciseAdmin(ModelView, model=Exercise):
     column_sortable_list = [Exercise.id, Exercise.target_emotion]
 
 
+# Reports page: the admin hides harmful content or dismisses the report.
 class ReportAdmin(ModelView, model=Report):
     name_plural = "Reports"
     icon = "fa-solid fa-flag"
@@ -143,6 +150,7 @@ class ReportAdmin(ModelView, model=Report):
         return _back(request)
 
 
+# Posts and comments pages: the author is not shown, the admin can only hide.
 class PostAdmin(ModelView, model=Post):
     name_plural = "Posts"
     icon = "fa-solid fa-comments"
@@ -176,6 +184,7 @@ class RiskFlagAdmin(ModelView, model=RiskFlag):
     column_default_sort = [(RiskFlag.id, True)]
 
 
+# Add the admin panel to the app with all its pages.
 def mount_admin(app: FastAPI, engine=None, session_maker=None) -> Admin:
     global _session_factory
     if session_maker is not None:

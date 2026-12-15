@@ -1,7 +1,7 @@
 # Uns: 3.4 System Modeling (MVP)
 
 All diagrams are in Mermaid. Paste each block into https://mermaid.live, or use draw.io's Mermaid import, then export a PNG to put in the report.
-They match the approved SRS: FastAPI + React + PostgreSQL, one LLM API call, Arabic and English, and no Virtual EMDR.
+They match the approved SRS: FastAPI + React + PostgreSQL, one Google Gemini API call, Arabic and English, and no Virtual EMDR.
 
 ---
 
@@ -15,9 +15,9 @@ flowchart LR
     User((User))
     Therapist((Therapist))
     Admin((Admin))
-    LLM[["LLM API (external)"]]
+    LLM[["Google Gemini API (external)"]]
 
-    subgraph Uns["Uns Platform"]
+    subgraph Uns["Uns Mobile App"]
         direction TB
         UC1([Register])
         UC2([Log in / Log out])
@@ -86,7 +86,7 @@ flowchart LR
     S -- "open risk flags, flagged session" --> T
     A[Admin] -- "users, exercises, moderation" --> S
     S -- "statistics, reports" --> A
-    S -- "anonymised message + context" --> L[LLM API]
+    S -- "anonymised message + context" --> L[Google Gemini API]
     L -- "emotion, risk level, reply" --> S
 ```
 
@@ -97,7 +97,7 @@ flowchart TB
     U[User]
     T[Therapist]
     A[Admin]
-    L[LLM API]
+    L[Google Gemini API]
 
     P1(("1.0 Authenticate"))
     P2(("2.0 Process chat message"))
@@ -272,7 +272,7 @@ erDiagram
 
 ```mermaid
 flowchart TD
-    Start([Start]) --> Open[Open Uns]
+    Start([Start]) --> Open[Open the Uns app]
     Open --> Lang[Choose language AR / EN]
     Lang --> HasAcc{Has account?}
     HasAcc -- No --> Reg[Register + accept disclaimer]
@@ -284,7 +284,7 @@ flowchart TD
 
     Dash --> Chat[Open / start chat session]
     Chat --> Send[Type and send message]
-    Send --> Analyze[System: keyword check + LLM analysis]
+    Send --> Analyze[System: keyword check + Gemini analysis]
     Analyze --> Risk{High risk?}
     Risk -- Yes --> Crisis[Show crisis notice + hotlines]
     Crisis --> Flag[Create risk flag for therapist]
@@ -313,10 +313,10 @@ flowchart TD
 sequenceDiagram
     autonumber
     actor U as User
-    participant FE as React Frontend
+    participant FE as Uns Mobile App
     participant API as FastAPI Backend
     participant DB as PostgreSQL
-    participant LLM as LLM API
+    participant LLM as Google Gemini API
 
     U->>FE: Type message and press Send
     FE->>API: POST /api/sessions/{id}/messages (JWT, text)
@@ -326,7 +326,7 @@ sequenceDiagram
     API->>DB: SELECT last 10 messages of session
     DB-->>API: Recent context
     API->>LLM: System prompt + context + message (no identity)
-    alt LLM responds
+    alt Gemini responds
         LLM-->>API: JSON {emotion, risk_level, reply}
     else Timeout or error
         API->>API: Fallback reply in user language, risk from keywords
