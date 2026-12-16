@@ -8,7 +8,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 
@@ -22,6 +22,8 @@ def mount_frontend(app: FastAPI, dist: Path) -> bool:
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):
+        if path == "admin":                 # SQLAdmin lives at /admin/; without the slash the SPA would 404
+            return RedirectResponse("/admin/")
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")
         file = (dist / path).resolve()

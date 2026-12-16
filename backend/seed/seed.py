@@ -57,14 +57,32 @@ def seed_admin(db: Session) -> str:
     return "created"
 
 
+def seed_therapist(db: Session) -> str:
+    if not settings.therapist_email or not settings.therapist_password:
+        return "skipped (set THERAPIST_EMAIL and THERAPIST_PASSWORD)"
+    if get_user_by_email(db, settings.therapist_email):
+        return "already exists"
+    create_user(
+        db,
+        settings.therapist_email,
+        settings.therapist_password,
+        display_name="Therapist",
+        language=Language.AR,
+        role=Role.THERAPIST,
+    )
+    return "created"
+
+
 def main() -> None:
     with SessionLocal() as db:
         added = seed_exercises(db)
         admin = seed_admin(db)
+        therapist = seed_therapist(db)
         db.commit()
         total = db.query(Exercise).count()
     print(f"Exercises: {added} added, {total} total")
     print(f"Admin account: {admin}")
+    print(f"Therapist account: {therapist}")
 
 
 if __name__ == "__main__":

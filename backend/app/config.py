@@ -60,6 +60,10 @@ class Settings(BaseSettings):
     admin_email: str = ""
     admin_password: str = ""
 
+    # Optional first therapist account, created by seed/seed.py
+    therapist_email: str = ""
+    therapist_password: str = ""
+
 
 settings = Settings()
 
