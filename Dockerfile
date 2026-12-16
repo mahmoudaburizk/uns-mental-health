@@ -27,5 +27,5 @@ RUN useradd --create-home uns && chown -R uns /app
 USER uns
 EXPOSE 8000
 
-# On every start: apply migrations, seed exercises + first admin (safe to rerun), then serve.
-CMD ["sh", "-c", "alembic upgrade head && python -m seed.seed && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+# On every start: see backend/start.sh (migrations, seed, optional demo data, then serve).
+CMD ["sh", "start.sh"]

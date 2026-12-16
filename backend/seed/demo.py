@@ -115,10 +115,16 @@ def _add_chat(db, user, days_ago, title, lines, exercises_by_emotion):
     return session
 
 
-def run() -> None:
-    if settings.environment == "production":
-        raise SystemExit("Refusing to create demo data in production.")
+def run(once: bool = False) -> None:
+    hosted_demo = os.environ.get("SEED_DEMO", "").lower() == "true"
+    if settings.environment == "production" and not hosted_demo:
+        raise SystemExit("Refusing to create demo data in production (set SEED_DEMO=true for a demo deployment).")
+    if hosted_demo and not os.environ.get("DEMO_USER_PASSWORD"):
+        raise SystemExit("Set DEMO_USER_PASSWORD when SEED_DEMO=true.")
     with SessionLocal() as db:
+        if once and get_user_by_email(db, DEMO_EMAIL) is not None:
+            print("Demo data already present; skipped.")
+            return
         seed_exercises(db)
         for email in [DEMO_EMAIL, *OTHERS]:
             old = get_user_by_email(db, email)
@@ -165,4 +171,5 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    import sys
+    run(once="--once" in sys.argv)
