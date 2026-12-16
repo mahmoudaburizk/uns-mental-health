@@ -6,6 +6,7 @@ import ReportButton from "../components/ReportButton";
 import { ErrorBox, Loading, PageTitle } from "../components/ui";
 import { formatDateTime } from "../i18n";
 
+// Shows the anonymous alias of a post/comment author (real names are never shown).
 export function Author({ name, mine }) {
   const { t } = useTranslation();
   return (
@@ -19,6 +20,7 @@ export function Author({ name, mine }) {
 
 const PAGE_SIZE = 20;
 
+// Community screen: anonymous posts, 20 per page, with a "load more" button.
 export default function Community() {
   const { t } = useTranslation();
   const [posts, setPosts] = useState([]);
@@ -40,6 +42,7 @@ export default function Community() {
       .finally(() => setLoading(false));
   }, [page]);
 
+  // Publish a new anonymous post and put it at the top of the list.
   async function submit(e) {
     e.preventDefault();
     if (!text.trim()) return;

@@ -20,6 +20,7 @@ function AlertsToggle() {
   );
 }
 
+// Therapist screen: list of risk cases detected in users' chats.
 export default function Flags() {
   const { t } = useTranslation();
   const [status, setStatus] = useState("open");

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Async, PageTitle, useApi } from "../../components/ui";
 
+// Admin home: numbers about the system (users, chats, open flags, reports...).
 export default function AdminHome() {
   const { t } = useTranslation();
   const state = useApi("/admin/stats");

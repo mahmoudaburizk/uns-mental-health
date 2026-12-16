@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import { Async, EmotionChip, Notice, StatusChip, errorText, useApi } from "../../components/ui";
 import { formatDateTime } from "../../i18n";
 
+// One risk case for the therapist: chat transcript (flagged message in red) and a reply box.
 export default function FlagDetail() {
   const { t } = useTranslation();
   const { id } = useParams();
@@ -14,6 +15,7 @@ export default function FlagDetail() {
 
   useEffect(() => { if (state.data) setReply(state.data.therapist_reply || ""); }, [state.data?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Save the therapist's reply and change the case status (reviewed / closed).
   async function save(newStatus) {
     setStatus(null);
     try {

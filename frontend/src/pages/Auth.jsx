@@ -5,6 +5,7 @@ import { LanguageSwitcher, Logo } from "../components/Layout";
 import { Notice } from "../components/ui";
 import { homeFor, useAuth } from "../context/AuthContext";
 
+// Shared frame for the login and register screens (logo, language switch, card).
 function AuthShell({ title, children, footer }) {
   return (
     <div className="flex min-h-full flex-col items-center bg-gradient-to-b from-brand-50 to-stone-50 px-4 py-8">
@@ -21,6 +22,7 @@ function AuthShell({ title, children, footer }) {
   );
 }
 
+// Turn the server's error code into a friendly translated message.
 function authError(t, err, isRegister) {
   if (err.status === 0) return t("common.network");
   if (err.status === 401) return t("auth.invalid_credentials");
@@ -31,6 +33,7 @@ function authError(t, err, isRegister) {
   return t("common.error");
 }
 
+// Login screen: sends email + password, then opens the right home page for the role.
 export function Login() {
   const { t } = useTranslation();
   const { login } = useAuth();
@@ -76,6 +79,7 @@ export function Login() {
   );
 }
 
+// Register screen: the user must accept the terms (not a replacement for a doctor).
 export function Register() {
   const { t, i18n } = useTranslation();
   const { register } = useAuth();

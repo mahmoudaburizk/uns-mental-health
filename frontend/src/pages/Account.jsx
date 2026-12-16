@@ -6,6 +6,7 @@ import { Notice, PageTitle, StatusChip, errorText, useApi } from "../components/
 import { useAuth } from "../context/AuthContext";
 import { formatDateTime, setLanguage } from "../i18n";
 
+// Account screen: therapist replies, profile settings and account deletion.
 export default function Account() {
   const { t } = useTranslation();
   const { user, setUser, logout } = useAuth();
@@ -14,6 +15,7 @@ export default function Account() {
   const [form, setForm] = useState({ display_name: user.display_name, language: user.language });
   const [status, setStatus] = useState(null);
 
+  // Save the new display name / language and switch the app language.
   async function save(e) {
     e.preventDefault();
     try {
@@ -26,6 +28,7 @@ export default function Account() {
     }
   }
 
+  // Delete the account after the user confirms, then sign out.
   async function remove() {
     if (!window.confirm(t("account.delete_confirm"))) return;
     await api("/users/me", { method: "DELETE" });

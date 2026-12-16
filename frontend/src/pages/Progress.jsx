@@ -45,6 +45,7 @@ function ChartTooltip({ active, payload, label, format }) {
   );
 }
 
+// Progress screen: mood chart and exercise statistics over time.
 export default function Progress() {
   const { t, i18n } = useTranslation();
   const [days, setDays] = useState(30);

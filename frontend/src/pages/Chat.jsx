@@ -7,6 +7,7 @@ import {
 } from "../components/ui";
 import { formatDate } from "../i18n";
 
+// One chat message bubble; the user's messages also show the detected emotion.
 function Bubble({ msg }) {
   const mine = msg.sender === "user";
   return (
@@ -26,6 +27,7 @@ function Bubble({ msg }) {
   );
 }
 
+// Chat screen: list of past sessions + the conversation with the AI assistant (Gemini on the server).
 export default function Chat() {
   const { t } = useTranslation();
   const { sessionId } = useParams();
@@ -41,6 +43,7 @@ export default function Chat() {
   const skipLoad = useRef(null);
   const bottom = useRef(null);
 
+  // Load the messages whenever the user opens another session.
   useEffect(() => {
     if (!sessionId) { setMessages([]); return; }
     if (skipLoad.current === sessionId) { skipLoad.current = null; return; }
@@ -54,12 +57,14 @@ export default function Chat() {
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, sending]);
 
+  // Start a new empty chat session.
   async function newSession() {
     const s = await api("/sessions", { method: "POST", body: {} });
     sessions.setData((list) => [s, ...(list || [])]);
     navigate(`/chat/${s.id}`);
   }
 
+  // Send a message: show it at once, then add the server's reply, suggested exercises and any crisis notice.
   async function send(e) {
     e?.preventDefault();
     const content = text.trim();

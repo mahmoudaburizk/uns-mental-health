@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { homeFor, useAuth } from "../context/AuthContext";
 
+// Shown when the address does not match any screen.
 export default function NotFound() {
   const { t } = useTranslation();
   const { user } = useAuth();

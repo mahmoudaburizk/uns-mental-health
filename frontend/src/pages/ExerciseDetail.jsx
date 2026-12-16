@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { Async, EmotionChip, Notice, errorText, useApi } from "../components/ui";
 
+// Exercise screen: shows the steps; "ue" in the URL means it was recommended in chat.
 export default function ExerciseDetail() {
   const { t } = useTranslation();
   const { id } = useParams();
@@ -13,6 +14,7 @@ export default function ExerciseDetail() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
 
+  // Mark a recommended exercise as done, or log a new one picked from the library.
   async function markDone() {
     setError("");
     try {
