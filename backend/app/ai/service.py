@@ -12,6 +12,7 @@ Design (report 4.1.4/4.1.5):
 """
 import json
 import logging
+import time
 from dataclasses import dataclass
 from typing import List, Optional, Protocol, Sequence, Tuple
 
@@ -167,15 +168,23 @@ class GeminiService:
             max_output_tokens=4000,
             thinking_config=types.ThinkingConfig(thinking_budget=settings.gemini_thinking_budget),
         )
-        try:
-            response = self.client.models.generate_content(
-                model=settings.gemini_model, contents=contents, config=config
-            )
-        except LLMError:
-            raise
-        except Exception as exc:                  # API, network, timeout, auth: all mean "use the fallback"
-            logger.error("Gemini error: %s: %s", type(exc).__name__, exc)
-            raise LLMError(f"gemini error: {type(exc).__name__}") from exc
+        response = None
+        for attempt in range(3):                  # Gemini returns 503 "high demand" now and then: retry briefly
+            try:
+                response = self.client.models.generate_content(
+                    model=settings.gemini_model, contents=contents, config=config
+                )
+                break
+            except LLMError:
+                raise
+            except Exception as exc:              # API, network, timeout, auth: all mean "use the fallback"
+                code = getattr(exc, "code", None)
+                if code in (429, 500, 503) and attempt < 2:
+                    logger.warning("Gemini %s, retrying (%d)", code, attempt + 1)
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                logger.error("Gemini error: %s: %s", type(exc).__name__, exc)
+                raise LLMError(f"gemini error: {type(exc).__name__}") from exc
 
         candidate = (response.candidates or [None])[0]
         reason = getattr(getattr(candidate, "finish_reason", None), "name", None)
