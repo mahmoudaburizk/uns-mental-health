@@ -7,6 +7,7 @@ import { Async, useApi } from "../components/ui";
 import { formatDateTime } from "../i18n";
 import { Author } from "./Community";
 
+// One community post with its comments and a form to reply.
 export default function PostDetail() {
   const { t } = useTranslation();
   const { id } = useParams();
@@ -14,6 +15,7 @@ export default function PostDetail() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Add a comment and update the list without reloading.
   async function comment(e) {
     e.preventDefault();
     setBusy(true);

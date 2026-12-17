@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { MOOD_EMOJI, Notice, PageTitle, errorText, todayISO, useApi } from "../components/ui";
 import { formatDate } from "../i18n";
 
+// Mood screen: pick today's mood (1-5) with an optional note, and see the last 14 days.
 export default function Mood() {
   const { t } = useTranslation();
   const history = useApi("/mood?days=14");
@@ -16,6 +17,7 @@ export default function Mood() {
     if (today) { setScore(today.score); setNote(today.note || ""); }
   }, [today?.entry_date]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Save today's mood (one entry per day; saving again updates it).
   async function save(e) {
     e.preventDefault();
     setStatus(null);

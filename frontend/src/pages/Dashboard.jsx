@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import { MOOD_EMOJI, todayISO, useApi } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 
+// Shortcut cards on the home screen: [route, icon, translation key].
 const CARDS = [
   ["/chat", "💬", "chat"], ["/exercises", "🧘", "exercises"],
   ["/progress", "📈", "progress"], ["/community", "🤝", "community"],
 ];
 
+// Home screen: greeting, today's mood, therapist replies and shortcuts.
 export default function Dashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();

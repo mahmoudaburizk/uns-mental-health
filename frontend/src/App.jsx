@@ -19,12 +19,14 @@ import Progress from "./pages/Progress";
 import FlagDetail from "./pages/therapist/FlagDetail";
 import Flags from "./pages/therapist/Flags";
 
+// Pages for visitors only (landing, login, register): a signed-in user is sent to their home page.
 function PublicOnly({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
   return user ? <Navigate to={homeFor(user.role)} replace /> : children;
 }
 
+// All screens of the app and who may open each one (user, therapist or admin).
 export default function App() {
   return (
     <Routes>
@@ -32,6 +34,7 @@ export default function App() {
       <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
 
+      {/* Screens inside the shared layout (top bar + bottom navigation) */}
       <Route element={<Layout />}>
         <Route element={<ProtectedRoute roles={["user"]} />}>
           <Route path="/dashboard" element={<Dashboard />} />

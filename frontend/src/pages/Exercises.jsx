@@ -7,6 +7,7 @@ import { formatDate } from "../i18n";
 
 const EMOTIONS = ["sadness", "anxiety", "anger", "stress", "joy", "neutral"];
 
+// Library tab: all exercises, filtered by emotion.
 function Library() {
   const { t } = useTranslation();
   const [emotion, setEmotion] = useState("");
@@ -34,6 +35,7 @@ function Library() {
   );
 }
 
+// "My exercises" tab: exercises recommended to the user and their status.
 function Mine() {
   const { t } = useTranslation();
   const state = useApi("/me/exercises");
@@ -71,6 +73,7 @@ function Mine() {
   );
 }
 
+// Exercises screen with two tabs: library and my exercises.
 export default function Exercises() {
   const { t } = useTranslation();
   const [tab, setTab] = useState("library");
