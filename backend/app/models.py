@@ -30,11 +30,10 @@ def utcnow() -> datetime:
 
 
 class UTCDateTime(TypeDecorator):
-    """Timezone-aware UTC datetimes on every database.
+    """Timezone-aware UTC datetimes.
 
-    SQLite drops the timezone, so values are stored as UTC and read back with tzinfo=UTC.
     PostgreSQL returns them in the server's session timezone (e.g. +02:00), so they are
-    converted back to UTC. Either way the API always returns ISO times ending in Z.
+    converted back to UTC. The API always returns ISO times ending in Z.
     """
 
     impl = DateTime(timezone=True)
@@ -125,7 +124,7 @@ class ReportStatus(str, enum.Enum):
 
 
 def str_enum(enum_cls):
-    """Store enums as plain VARCHAR values (portable across SQLite and PostgreSQL)."""
+    """Store enums as plain VARCHAR values (adding a new value needs no ALTER TYPE migration)."""
     return SAEnum(
         enum_cls,
         native_enum=False,

@@ -12,15 +12,12 @@ class Settings(BaseSettings):
     # Paths are anchored to the backend folder, so the app works from any working directory.
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
-    # Local default: a SQLite file. In production DATABASE_URL points to PostgreSQL.
-    database_url: str = "sqlite:///./uns.db"
+    # The PostgreSQL database. Default: a local server (for example from docker compose).
+    database_url: str = "postgresql+psycopg://uns:uns-local-only@localhost:5432/uns"
 
     @field_validator("database_url")
     @classmethod
-    def anchor_sqlite_path(cls, v: str) -> str:
-        prefix = "sqlite:///./"
-        if v.startswith(prefix):
-            return f"sqlite:///{BACKEND_DIR / v[len(prefix):]}"
+    def use_psycopg_driver(cls, v: str) -> str:
         # Hosts such as Render give "postgres://" or "postgresql://"; use the installed psycopg 3 driver.
         for scheme in ("postgres://", "postgresql://"):
             if v.startswith(scheme):

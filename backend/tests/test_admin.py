@@ -3,11 +3,11 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 import app.admin as admin_module
 from app.accounts import create_user
 from app.database import Base, make_engine
+from tests.conftest import TEST_DATABASE_URL
 from app.models import Comment, Post, Report, ReportStatus, Role, User
 from app.security import verify_password
 from tests.helpers import auth, make_role
@@ -35,7 +35,8 @@ ADMIN_PW = "Adm1n-pass-123"
 
 @pytest.fixture()
 def panel():
-    engine = make_engine("sqlite://", poolclass=StaticPool)
+    engine = make_engine(TEST_DATABASE_URL)
+    Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     with Session() as db:
@@ -48,6 +49,7 @@ def panel():
     with TestClient(test_app) as c:
         yield c, Session
     admin_module._session_factory = previous
+    Base.metadata.drop_all(engine)
     engine.dispose()
 
 

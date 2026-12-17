@@ -1,18 +1,21 @@
 """Test fixtures: a fresh database for every test.
 
-Default: in-memory SQLite. Set TEST_DATABASE_URL (e.g. a throwaway Postgres database) to run
-the same suite against Postgres; all tables are dropped after each test.
+The tests use a throwaway PostgreSQL database: TEST_DATABASE_URL, or by default the local
+database "uns_test". All tables are created before and dropped after each test.
 """
 import os
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db, make_engine
 from app.main import app
 from app.ratelimit import limiter
+
+
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL", "postgresql+psycopg://uns:uns-local-only@localhost:5432/uns_test")
 
 
 @pytest.fixture(autouse=True)
@@ -24,8 +27,7 @@ def fresh_rate_limits():
 
 @pytest.fixture()
 def db_session():
-    url = os.environ.get("TEST_DATABASE_URL")
-    engine = make_engine(url) if url else make_engine("sqlite://", poolclass=StaticPool)
+    engine = make_engine(TEST_DATABASE_URL)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -34,8 +36,7 @@ def db_session():
         yield session
     finally:
         session.close()
-        if url:
-            Base.metadata.drop_all(engine)
+        Base.metadata.drop_all(engine)
         engine.dispose()
 
 

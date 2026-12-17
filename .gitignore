@@ -4,7 +4,6 @@ frontend/dist/
 __pycache__/
 *.pyc
 .env
-backend/uns.db
 *.db
 .DS_Store
 # Android build output

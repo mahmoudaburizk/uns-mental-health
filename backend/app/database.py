@@ -1,7 +1,7 @@
 """Database engine, session factory and the get_db dependency."""
 from typing import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
@@ -12,18 +12,11 @@ class Base(DeclarativeBase):
     pass
 
 
-# Create the database connection (SQLite locally, PostgreSQL in production).
+# Create the connection to the PostgreSQL database.
+# pool_pre_ping checks a pooled connection before use, so a dropped connection is replaced.
 def make_engine(url: str, **kwargs):
-    is_sqlite = url.startswith("sqlite")
-    if is_sqlite:
-        kwargs.setdefault("connect_args", {"check_same_thread": False})
-    eng = create_engine(url, **kwargs)
-    if is_sqlite:
-        # SQLite ignores foreign keys unless this pragma is set per connection.
-        @event.listens_for(eng, "connect")
-        def _fk_on(dbapi_conn, _record):
-            dbapi_conn.execute("PRAGMA foreign_keys=ON")
-    return eng
+    kwargs.setdefault("pool_pre_ping", True)
+    return create_engine(url, **kwargs)
 
 
 # One engine for the app; SessionLocal opens a new session per request.

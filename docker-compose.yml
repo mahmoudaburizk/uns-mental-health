@@ -1,7 +1,7 @@
 # Run the whole system on one machine (laptop or a small VPS):
 #   docker compose up --build        ->  http://localhost:8000
 # Secrets (JWT_SECRET, GEMINI_API_KEY, ADMIN_EMAIL/PASSWORD, CRISIS_HOTLINES) come from backend/.env.
-# DATABASE_URL below overrides the SQLite URL in that file.
+# DATABASE_URL below points the app at the db service.
 services:
   db:
     image: postgres:16-alpine

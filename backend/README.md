@@ -1,6 +1,6 @@
 # Uns backend (FastAPI)
 
-Works on Python 3.9+ (3.12 recommended). Uses SQLite locally by default; set `DATABASE_URL` in `.env` for PostgreSQL.
+Works on Python 3.9+ (3.12 recommended). Needs a PostgreSQL database: set `DATABASE_URL` in `.env` (or run `docker compose up db`). Tests use the database in `TEST_DATABASE_URL` (default `uns_test` on localhost).
 
 ```bash
 cd backend
