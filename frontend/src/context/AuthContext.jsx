@@ -23,6 +23,16 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  // The token is shared by every tab. When another tab logs in or out as someone else,
+  // reload so this tab does not keep showing the old account's pages (that caused 403s).
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === null || e.key === "uns_token") window.location.reload();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   useEffect(() => {
     setUnauthorizedHandler(logout);
     if (!tokenStore.get()) return;
