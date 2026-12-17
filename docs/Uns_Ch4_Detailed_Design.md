@@ -250,13 +250,13 @@ The `neutral` and `joy` emotions map to general wellbeing exercises such as grat
 | LLM | Google Gemini (`gemini-3.5-flash-lite`, free tier from Google AI Studio), returning the JSON contract of 4.1.5 |
 | Node.js | 22 (used to build the frontend in the Dockerfile) |
 | Frontend libs | React 19, react-router-dom 7, Tailwind CSS 4, i18next + react-i18next, Recharts 3, Vite 8 |
-| Database | PostgreSQL 16 in deployment; SQLite for local development and the default test run |
+| Database | PostgreSQL 16 |
 | Testing | pytest, FastAPI TestClient |
 | Hosting | One Docker container (FastAPI API + SQLAdmin + the app screens on one port) plus PostgreSQL, with `docker compose` or a platform such as Render or Railway (5.8) |
 
 **`backend/.env.example`** (copy it to `backend/.env` and fill in the values)
 ```
-DATABASE_URL=sqlite:///./uns.db        # or postgresql+psycopg://uns:<password>@localhost:5432/uns
+DATABASE_URL=postgresql+psycopg://uns:<password>@localhost:5432/uns
 JWT_SECRET=change-me-to-a-long-random-value
 ENVIRONMENT=development
 FRONTEND_ORIGIN=http://localhost:5173
@@ -340,7 +340,7 @@ The system was built in six sprints:
 | 5 | React UI + i18n/RTL for all screens |
 | 6 | Tests, AI evaluation script, deployment, screenshots for the report |
 
-The running system is a single FastAPI process that serves the REST API at `/api`, the SQLAdmin panel at `/admin` and the built React app at `/`. It connects to PostgreSQL (or SQLite in development) and calls one LLM per chat message. Three roles use it: users, therapists and admins.
+The running system is a single FastAPI process that serves the REST API at `/api`, the SQLAdmin panel at `/admin` and the built React app at `/`. It connects to PostgreSQL and calls one LLM per chat message. Three roles use it: users, therapists and admins.
 
 **Main scenario.** The walkthrough below uses the demo accounts and data from `python -m seed.demo`.
 

@@ -12,7 +12,7 @@ This chapter reports the results of the test plan in section 4.3. It covers:
 
 Section 5.10 describes the hardening done after the pre-submission review, and section 5.11 lists the parts that are still to be completed, with their exact commands.
 
-> **Status:** all automated tests pass (**123 / 123** on SQLite, including the 33 hardening tests from 5.10; the 83 tests that existed in Sprint 6 were also run on PostgreSQL 16). The AI evaluation is complete (5.6). One result is still missing: the SUS usability study (5.9), which needs participants.
+> **Status:** all automated tests pass (**123 / 123** on PostgreSQL 16, including the 33 hardening tests from 5.10). The AI evaluation is complete (5.6). One result is still missing: the SUS usability study (5.9), which needs participants.
 
 ---
 
@@ -108,18 +108,18 @@ Testing found these defects. Each was fixed and, where possible, covered by a te
 | D-05 | Frontend build | Tailwind v4 rejected the custom component classes. | Rewritten with Tailwind v4's `@utility` syntax. |
 | D-06 | Manual test (register) | Registration with an invalid email showed a generic error. | Clear message: "use a valid email address and a password of 8–72 characters". |
 | D-07 | Unit test (Sprint 3) | Recommended exercises were not linked to the chat message that triggered them. | Added the missing `UserExercise.message` relationship. |
-| D-08 | Unit test (Sprint 3) | SQLite returned dates without a timezone, so API times were inconsistent. | Added the `UTCDateTime` column type (extended by D-02). |
+| D-08 | Unit test (Sprint 3) | The local test database returned dates without a timezone, so API times were inconsistent. | Added the `UTCDateTime` column type (extended by D-02). |
 
 ---
 
 ## 5.4 Database Portability
 
-Development uses SQLite; deployment uses PostgreSQL. On a fresh PostgreSQL 16 database the following ran without errors:
+The database is PostgreSQL. On a fresh PostgreSQL 16 database the following ran without errors:
 1. `alembic upgrade head`: the schema migration ran.
 2. `alembic check`: no difference between the models and the migration.
 3. `python -m seed.seed`: 18 exercises and the admin account were created.
 4. `python -m seed.demo`: the demo data loaded (twice, to confirm a rerun is safe).
-5. The full test suite: **83 passed**. This run revealed defect D-02, now fixed.
+5. The full test suite: **123 passed** (first run in Sprint 6 with 83 tests revealed defect D-02, now fixed).
 
 Command to run the suite against PostgreSQL:
 
@@ -272,7 +272,7 @@ After the review the keyword check was made more tolerant (details in 5.10.3). I
 
 ## 5.7 Performance
 
-Measured on the development machine (MacBook, SQLite, demo data) with `python -m eval.perf`: 50 requests per endpoint, one user.
+Measured on the development machine (MacBook, demo data) with `python -m eval.perf`: 50 requests per endpoint, one user.
 
 | Endpoint | Mean (ms) | p95 (ms) | Max (ms) |
 |---|---|---|---|

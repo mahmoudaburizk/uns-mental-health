@@ -6,7 +6,7 @@ An AI mental-health support mobile app (Android) in Arabic and English. It is th
 - **Therapists:** review high-risk conversations that the system flags.
 - **Admins:** manage users, exercises and reported content.
 
-**Stack:** Android app built with React 19 + Vite + Tailwind and packaged with Capacitor, i18next for Arabic RTL and English; backend FastAPI + SQLAlchemy + Alembic, SQLite in development and PostgreSQL in production; Google Gemini for the AI chat.
+**Stack:** Android app built with React 19 + Vite + Tailwind and packaged with Capacitor, i18next for Arabic RTL and English; backend FastAPI + SQLAlchemy + Alembic, PostgreSQL database; Google Gemini for the AI chat.
 
 **Docs:** design is in `docs/Uns_Ch4_Detailed_Design.md` and test results in `docs/Uns_Ch5_Testing_and_Evaluation.md`.
 
